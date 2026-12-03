@@ -30,19 +30,44 @@ def load_mysql_config() -> dict[str, Any]:
     return config
 
 
+def build_ssl_params(config: dict[str, Any]) -> dict[str, Any] | None:
+    ssl_cfg = config.get("ssl")
+    if not isinstance(ssl_cfg, dict):
+        return None
+    ca_path = ssl_cfg.get("ca")
+    if not ca_path:
+        return {"check_hostname": False}
+    if not Path(ca_path).is_absolute():
+        ca_path = str(BASE_DIR / ca_path)
+    if not Path(ca_path).exists():
+        raise DatabaseError(f"SSL-сертификат не найден: {ca_path}")
+    return {"ca": ca_path, "check_hostname": False}
+
+
+def connect_mysql(config: dict[str, Any], autocommit: bool):
+    kwargs: dict[str, Any] = {
+        "host": config["host"],
+        "user": config["user"],
+        "password": config["password"],
+        "database": config["database"],
+        "port": int(config["port"]),
+        "charset": config["charset"],
+        "cursorclass": pymysql.cursors.DictCursor,
+        "autocommit": autocommit,
+        "connect_timeout": int(config.get("connect_timeout", 15)),
+        "read_timeout": int(config.get("read_timeout", 180)),
+        "write_timeout": int(config.get("write_timeout", 180)),
+    }
+    ssl_params = build_ssl_params(config)
+    if ssl_params is not None:
+        kwargs["ssl"] = ssl_params
+    return pymysql.connect(**kwargs)
+
+
 def get_connection():
     config = load_mysql_config()
     try:
-        return pymysql.connect(
-            host=config["host"],
-            user=config["user"],
-            password=config["password"],
-            database=config["database"],
-            port=int(config["port"]),
-            charset=config["charset"],
-            cursorclass=pymysql.cursors.DictCursor,
-            autocommit=True,
-        )
+        return connect_mysql(config, autocommit=True)
     except pymysql.MySQLError as exc:
         raise DatabaseError(f"Не удалось подключиться к MySQL: {exc}") from exc
 
@@ -66,16 +91,7 @@ def run_transaction(callback: Callable[[Any], Any]) -> Any:
     config = load_mysql_config()
     connection = None
     try:
-        connection = pymysql.connect(
-            host=config["host"],
-            user=config["user"],
-            password=config["password"],
-            database=config["database"],
-            port=int(config["port"]),
-            charset=config["charset"],
-            cursorclass=pymysql.cursors.DictCursor,
-            autocommit=False,
-        )
+        connection = connect_mysql(config, autocommit=False)
         result = callback(connection)
         connection.commit()
         return result

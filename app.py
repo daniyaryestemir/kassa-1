@@ -2666,7 +2666,16 @@ def nomenklatura_delete(product_uuid: str):
 
 @app.route("/otchety")
 def otchety():
-    reports = {"summary": {}, "payments": {}, "items": []}
+    reports = {
+        "summary": {
+            "receipts_count": 0,
+            "total_cost_sum": 0.0,
+            "total_sale_sum": 0.0,
+            "total_profit_sum": 0.0,
+        },
+        "payments": {"cash_total": 0.0, "card_total": 0.0, "debt_total": 0.0},
+        "items": [],
+    }
     db_error = None
     today = datetime.now().strftime("%Y-%m-%d")
     date_from = request.args.get("date_from", "").strip() or today
