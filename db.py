@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
@@ -15,7 +16,31 @@ class DatabaseError(RuntimeError):
     pass
 
 
+def config_from_env() -> dict[str, Any] | None:
+    host = os.environ.get("MYSQL_HOST", "").strip()
+    if not host:
+        return None
+    config: dict[str, Any] = {
+        "host": host,
+        "port": int(os.environ.get("MYSQL_PORT", "3306")),
+        "user": os.environ.get("MYSQL_USER", ""),
+        "password": os.environ.get("MYSQL_PASSWORD", ""),
+        "database": os.environ.get("MYSQL_DATABASE", ""),
+        "charset": os.environ.get("MYSQL_CHARSET", "utf8mb4"),
+    }
+    ca_path = os.environ.get("MYSQL_SSL_CA", "").strip()
+    if ca_path:
+        config["ssl"] = {"ca": ca_path}
+    elif os.environ.get("MYSQL_SSL", "").lower() in {"1", "true", "yes"}:
+        config["ssl"] = {}
+    return config
+
+
 def load_mysql_config() -> dict[str, Any]:
+    env_config = config_from_env()
+    if env_config is not None:
+        return env_config
+
     if not MYSQL_CONFIG_PATH.exists():
         raise DatabaseError(f"Файл настроек MySQL не найден: {MYSQL_CONFIG_PATH}")
 
