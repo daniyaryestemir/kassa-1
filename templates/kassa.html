@@ -64,10 +64,10 @@
         <div class="cash-last-check">
           <strong>{{ check.data|dt }}</strong>
           <span>{{ check.display_sum|money }} ₸</span>
-          <small>{{ check.oplata }}{% if check.items_count %} • {{ check.items_count }} тов.{% endif %}</div>
-        {% else %}
+          <small>{{ check.oplata }}{% if check.items_count %} • {{ check.items_count }} тов.{% endif %}</small>
+        </div>
+        {% empty %}
         <div class="cash-last-check empty">Пока нет продаж.</div>
-        {% endif %}
         {% endfor %}
       </div>
     </section>
