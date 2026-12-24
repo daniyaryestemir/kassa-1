@@ -33,7 +33,7 @@
           <tr>
             <th>№</th>
             <th>Наименование</th>
-            <th>Количество</th>
+            <th>шт</th>
             <th class="retail-col">Цена</th>
             <th class="wholesale-col hidden">Оптом</th>
             <th class="retail-col">Сумма</th>
@@ -200,7 +200,7 @@
 
   function formatMoney(value) {
     const numeric = Number(value || 0);
-    return `${numeric.toLocaleString("ru-RU", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ₸`;
+    return numeric.toLocaleString("ru-RU", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   }
 
   function showCashToast(message) {
