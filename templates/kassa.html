@@ -12,10 +12,9 @@
     <div class="kassa-topbar">
       <div class="kassa-title-line">
         <span class="kassa-title-label">Касса:</span>
-        <span class="kassa-mode-pill retail" id="cashModeLabel">Розница</span>
+        <button type="button" class="kassa-mode-pill retail" id="toggleWholesaleButton">Для оптовиков</button>
       </div>
       <div class="kassa-top-actions">
-        <button type="button" class="secondary-button" id="toggleWholesaleButton">Для оптовиков</button>
         <button type="button" class="secondary-button" id="clearCartButton">Очистить чек</button>
       </div>
     </div>
@@ -167,7 +166,6 @@
   const openScannerButton = document.getElementById("openScannerButton");
   const toggleWholesaleButton = document.getElementById("toggleWholesaleButton");
   const clearCartButton = document.getElementById("clearCartButton");
-  const cashModeLabel = document.getElementById("cashModeLabel");
   const cashTotalValue = document.getElementById("cashTotalValue");
   const openPaymentButton = document.getElementById("openPaymentButton");
   const paymentModal = document.getElementById("paymentModal");
@@ -230,17 +228,15 @@
     if (saleMode === "wholesale") {
       document.querySelectorAll(".retail-col").forEach((cell) => cell.classList.add("hidden"));
       document.querySelectorAll(".wholesale-col").forEach((cell) => cell.classList.remove("hidden"));
-      cashModeLabel.textContent = "Опт";
-      cashModeLabel.classList.add("wholesale");
-      cashModeLabel.classList.remove("retail");
       toggleWholesaleButton.textContent = "Обычная продажа";
+      toggleWholesaleButton.classList.add("wholesale");
+      toggleWholesaleButton.classList.remove("retail");
     } else {
       document.querySelectorAll(".retail-col").forEach((cell) => cell.classList.remove("hidden"));
       document.querySelectorAll(".wholesale-col").forEach((cell) => cell.classList.add("hidden"));
-      cashModeLabel.textContent = "Розница";
-      cashModeLabel.classList.add("retail");
-      cashModeLabel.classList.remove("wholesale");
       toggleWholesaleButton.textContent = "Для оптовиков";
+      toggleWholesaleButton.classList.add("retail");
+      toggleWholesaleButton.classList.remove("wholesale");
     }
   }
 
