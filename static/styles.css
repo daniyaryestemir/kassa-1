@@ -1648,6 +1648,48 @@ h2 {
   text-align: center;
 }
 
+.scanner-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.scanner-control-btn {
+  background: rgba(6, 184, 56, 0.12);
+  color: inherit;
+  border: 1px solid rgba(6, 184, 56, 0.4);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.scanner-control-btn:hover,
+.scanner-control-btn.active {
+  background: rgba(6, 184, 56, 0.28);
+}
+
+.scanner-control-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.scanner-zoom-group {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.scanner-zoom-label {
+  min-width: 64px;
+  text-align: center;
+}
+
 .cash-payment-total {
   display: flex;
   align-items: baseline;

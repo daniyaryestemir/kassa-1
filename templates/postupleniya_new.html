@@ -223,6 +223,7 @@
 </template>
 
 <script src="https://unpkg.com/html5-qrcode" defer></script>
+<script src="{{ url_for('static', filename='scanner-controls.js', v='1') }}" defer></script>
 <script>
   const receiptBody = document.getElementById("receiptBody");
   const rowTemplate = document.getElementById("rowTemplate");
@@ -915,11 +916,10 @@
     if (scannerReader) {
       scannerReader.innerHTML = "";
     }
-    barcodeScanner = new Html5Qrcode("scannerReader");
-    const config = {
-      fps: 10,
-      qrbox: { width: 260, height: 140 },
-      aspectRatio: 1.7778,
+    // Форматы указываются в КОНСТРУКТОРЕ: в config для start() их библиотека
+    // не читает, и без этого она сканирует все 17 форматов подряд — на iPhone
+    // (там декодирование идёт на JS) это сильно тормозит распознавание.
+    barcodeScanner = new Html5Qrcode("scannerReader", {
       formatsToSupport: [
         Html5QrcodeSupportedFormats.EAN_13,
         Html5QrcodeSupportedFormats.EAN_8,
@@ -927,17 +927,36 @@
         Html5QrcodeSupportedFormats.CODE_39,
         Html5QrcodeSupportedFormats.UPC_A,
         Html5QrcodeSupportedFormats.UPC_E
-      ]
+      ],
+      useBarCodeDetectorIfSupported: true
+    });
+    const config = {
+      fps: 10,
+      aspectRatio: 1.7778,
+      // Без зеркального переворота кадра — вдвое меньше попыток декодирования.
+      disableFlip: true,
+      // qrbox убран — сканируется ВЕСЬ кадр (не нужно целиться, читается
+      // с большего расстояния) + высокое разрешение камеры 1920x1080.
+      videoConstraints: {
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+        facingMode: { ideal: "environment" },
+        zoom: 2
+      }
     };
 
     async function applyDefaultCameraZoom() {
       const video = document.querySelector("#scannerReader video");
       const track = video?.srcObject?.getVideoTracks?.()[0];
-      const capabilities = track?.getCapabilities?.();
-      if (!capabilities?.zoom) {
+      if (!track) {
         return;
       }
-      const zoom = Math.min(capabilities.zoom.max, Math.max(capabilities.zoom.min, 2));
+      const capabilities = track.getCapabilities?.();
+      // Пробуем применить зум даже без getCapabilities (Safari на iPhone):
+      // поддерживаемые устройства его примут, остальные вернут ошибку.
+      const zoom = capabilities?.zoom
+        ? Math.min(capabilities.zoom.max, Math.max(capabilities.zoom.min, 2))
+        : 2;
       await track.applyConstraints({ advanced: [{ zoom }] });
     }
 
@@ -960,12 +979,18 @@
       } catch (_) {
         // Some phones do not expose camera zoom controls.
       }
+      if (typeof window.attachScannerControls === "function") {
+        window.attachScannerControls(barcodeScanner, document.getElementById("scannerReader"));
+      }
       scannerStatusText.textContent = "Наведите камеру на штрихкод.";
     };
 
     try {
       await startWith({ facingMode: { exact: "environment" } });
     } catch (error) {
+      // Некоторые браузеры отклоняют продвинутые videoConstraints —
+      // пробуем открыть камеру без них.
+      delete config.videoConstraints;
       try {
         await startWith({ facingMode: "environment" });
       } catch (fallbackError) {

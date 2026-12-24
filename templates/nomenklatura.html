@@ -75,6 +75,8 @@
   </div>
 </section>
 
+<script src="https://unpkg.com/html5-qrcode" defer></script>
+<script src="{{ url_for('static', filename='scanner-controls.js', v='1') }}" defer></script>
 <script>
   document.querySelectorAll(".clickable-row").forEach((row) => {
     row.addEventListener("click", () => {
@@ -85,8 +87,11 @@
     });
   });
 
-  // Scanner functionality for nomenclature
-  const Html5Qrcode = window.Html5Qrcode;
+  // Scanner functionality for nomenclature.
+  // Важно: НЕ копируем window.Html5Qrcode в локальную константу здесь —
+  // библиотека подключена с defer и загрузится позже. Обращение к
+  // глобальному Html5Qrcode происходит в момент нажатия кнопки «Скан»,
+  // когда библиотека уже гарантированно загружена (проверка ниже).
 
   let nomenklaturaBarcodeScanner = null;
   let nomenklaturaScannerActive = false;
@@ -97,7 +102,7 @@
   const scannerStatusText = document.getElementById("nomenklaturaScannerStatusText");
   const openNomenklaturaScannerButton = document.getElementById("openNomenklaturaScannerButton");
 
-  function openNomenklaturaScannerModalFn() {
+  async function openNomenklaturaScannerModalFn() {
     scannerStatusText.textContent = "Запрашиваем камеру...";
     scannerModal.classList.remove("hidden");
 
@@ -106,22 +111,22 @@
       return;
     }
 
-    nomenklaturaBarcodeScanner = new Html5Qrcode("nomenklaturaScannerReader");
-
+    // Форматы указываются в КОНСТРУКТОРЕ: в config для start() их библиотека
+    // не читает, и без этого она сканирует все 17 форматов подряд — на iPhone
+    // (там декодирование идёт на JS) это сильно тормозит распознавание.
     const config = {
       fps: 20,
-      qrbox: { width: 300, height: 150 },
-      aspectRatio: 2.0,
-      formatsToSupport: [
-        Html5QrcodeSupportedFormats.EAN_13,
-        Html5QrcodeSupportedFormats.EAN_8,
-        Html5QrcodeSupportedFormats.CODE_128,
-        Html5QrcodeSupportedFormats.CODE_39,
-        Html5QrcodeSupportedFormats.UPC_A,
-        Html5QrcodeSupportedFormats.UPC_E,
-        Html5QrcodeSupportedFormats.ITF,
-        Html5QrcodeSupportedFormats.QR_CODE
-      ]
+      aspectRatio: 1.7778,
+      // Без зеркального переворота кадра — вдвое меньше попыток декодирования.
+      disableFlip: true,
+      // qrbox убран — сканируется ВЕСЬ кадр (не нужно целиться, читается
+      // с большего расстояния) + высокое разрешение камеры 1920x1080.
+      videoConstraints: {
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+        facingMode: { ideal: "environment" },
+        zoom: 2
+      }
     };
 
     async function stopScanner() {
@@ -156,9 +161,36 @@
       await closeNomenklaturaScannerModalFn();
     }
 
+    async function applyDefaultCameraZoom() {
+      const video = document.querySelector("#nomenklaturaScannerReader video");
+      const track = video?.srcObject?.getVideoTracks?.()[0];
+      if (!track) {
+        return;
+      }
+      const capabilities = track.getCapabilities?.();
+      // Пробуем применить зум даже без getCapabilities (Safari на iPhone):
+      // поддерживаемые устройства его примут, остальные вернут ошибку.
+      const zoom = capabilities?.zoom
+        ? Math.min(capabilities.zoom.max, Math.max(capabilities.zoom.min, 2))
+        : 2;
+      await track.applyConstraints({ advanced: [{ zoom }] });
+    }
+
     async function startScanner() {
       await stopScanner();
-      nomenklaturaBarcodeScanner = new Html5Qrcode("nomenklaturaScannerReader");
+      nomenklaturaBarcodeScanner = new Html5Qrcode("nomenklaturaScannerReader", {
+        formatsToSupport: [
+          Html5QrcodeSupportedFormats.EAN_13,
+          Html5QrcodeSupportedFormats.EAN_8,
+          Html5QrcodeSupportedFormats.CODE_128,
+          Html5QrcodeSupportedFormats.CODE_39,
+          Html5QrcodeSupportedFormats.UPC_A,
+          Html5QrcodeSupportedFormats.UPC_E,
+          Html5QrcodeSupportedFormats.ITF,
+          Html5QrcodeSupportedFormats.QR_CODE
+        ],
+        useBarCodeDetectorIfSupported: true
+      });
 
       await nomenklaturaBarcodeScanner.start(
         { facingMode: "environment" },
@@ -173,12 +205,23 @@
         () => {}
       );
       nomenklaturaScannerActive = true;
+      try {
+        await applyDefaultCameraZoom();
+      } catch (_) {
+        // Some phones do not expose camera zoom controls.
+      }
+      if (typeof window.attachScannerControls === "function") {
+        window.attachScannerControls(nomenklaturaBarcodeScanner, scannerReader);
+      }
       scannerStatusText.textContent = "Наведите камеру на штрихкод.";
     }
 
     try {
       await startScanner();
     } catch (error) {
+      // Некоторые браузеры отклоняют продвинутые videoConstraints —
+      // пробуем открыть камеру без них.
+      delete config.videoConstraints;
       try {
         await startScanner();
       } catch (fallbackError) {
