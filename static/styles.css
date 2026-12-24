@@ -1731,31 +1731,6 @@ h2 {
     min-height: 46px;
   }
 
-  .cash-table td[data-label="Кол-во/Цена"],
-  .cash-table td[data-label="Кол-во/Опт"] {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .cash-table td[data-label="Кол-во/Цена"]::before,
-  .cash-table td[data-label="Кол-во/Опт"]::before {
-    content: none;
-  }
-
-  .cash-table td[data-label="Кол-во/Цена"] .cash-qty-input,
-  .cash-table td[data-label="Кол-во/Опт"] .cash-qty-input {
-    width: 70px;
-    min-height: 46px;
-  }
-
-  .cash-table td[data-label="Кол-во/Цена"] .cash-price-input,
-  .cash-table td[data-label="Кол-во/Опт"] .cash-price-input {
-    width: 100px;
-    min-height: 46px;
-  }
-
   .cash-price,
   .cash-sum {
     display: block;
