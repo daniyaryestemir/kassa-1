@@ -1731,46 +1731,63 @@ h2 {
     content: none;
   }
 
-  .cash-table td[data-label="Кол-во/Цена"],
-  .cash-table td[data-label="Кол-во/Опт"] {
+  .cash-table td[data-label="Кол-во/Цена/Сумма"],
+  .cash-table td[data-label="Кол-во/Цена/Сумма оптом"] {
     display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 16px;
+    flex-direction: column;
+    gap: 10px;
     padding: 12px;
     background: rgba(15, 86, 44, 0.04);
     border-radius: 10px;
   }
 
-  .cash-table td[data-label="Кол-во/Цена"]::before,
-  .cash-table td[data-label="Кол-во/Опт"]::before {
+  .cash-table td[data-label="Кол-во/Цена/Сумма"]::before,
+  .cash-table td[data-label="Кол-во/Цена/Сумма оптом"]::before {
     content: none;
   }
 
-  .cash-table td[data-label="Кол-во/Цена"] .cash-qty-input,
-  .cash-table td[data-label="Кол-во/Опт"] .cash-qty-input {
-    width: 60px;
-    min-height: 40px;
-    text-align: center;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 6px;
+  .cash-mobile-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
   }
 
-  .cash-table td[data-label="Кол-во/Цена"] .cash-price-input,
-  .cash-table td[data-label="Кол-во/Опт"] .cash-price-input {
-    width: 90px;
-    min-height: 40px;
-    text-align: center;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 6px;
-  }
-
-  .cash-table td[data-label="Кол-во/Цена"] span,
-  .cash-table td[data-label="Кол-во/Опт"] span {
+  .cash-mobile-field {
+    display: flex;
+    align-items: center;
+    gap: 4px;
     font-weight: 700;
     color: var(--muted);
+  }
+
+  .cash-mobile-field .cash-qty-input {
+    width: 55px;
+    min-height: 40px;
+    text-align: center;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px;
+  }
+
+  .cash-mobile-field .cash-price-input {
+    width: 80px;
+    min-height: 40px;
+    text-align: center;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px;
+  }
+
+  .cash-mobile-sum {
+    font-weight: 800;
+    color: var(--accent);
+    font-size: 1rem;
+  }
+
+  .cash-mobile-sum span {
+    min-width: 70px;
+    text-align: right;
   }
 
   .cash-product-name {
