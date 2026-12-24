@@ -270,6 +270,46 @@
     `).join("");
   }
 
+  function getExactBarcodeMatches(query) {
+    const normalized = normalize(query);
+    if (!normalized) {
+      return [];
+    }
+    return cashProducts.filter((product) =>
+      (product.barcode_rows || []).some((barcode) => normalize(barcode) === normalized)
+    );
+  }
+
+  function getProductSuggestions(query) {
+    const normalized = normalize(query);
+    if (!normalized) {
+      return [];
+    }
+
+    const terms = normalized.split(/\s+/).filter(Boolean);
+    const matches = cashProducts.filter((product) => {
+      const name = normalize(product.nazvanie);
+      const barcodeMatch = (product.barcode_rows || []).some((barcode) => normalize(barcode).includes(normalized));
+      if (barcodeMatch) {
+        return true;
+      }
+      return terms.every((term) => name.includes(term));
+    });
+
+    return matches
+      .sort((a, b) => {
+        const aName = normalize(a.nazvanie);
+        const bName = normalize(b.nazvanie);
+        const aStarts = aName.startsWith(normalized) ? 0 : 1;
+        const bStarts = bName.startsWith(normalized) ? 0 : 1;
+        if (aStarts !== bStarts) {
+          return aStarts - bStarts;
+        }
+        return aName.localeCompare(bName, "ru");
+      })
+      .slice(0, 8);
+  }
+
   function applySuggestion(product) {
     if (!product) {
       return;
@@ -308,6 +348,45 @@
         cashSearchInput.focus();
         closeSuggestions();
       });
+    });
+  }
+
+  function renderBarcodeChoiceSuggestions(barcode, matches) {
+    searchSuggestions = Array.isArray(matches) ? matches : [];
+    activeSuggestionIndex = -1;
+
+    if (!searchSuggestions.length) {
+      closeSuggestions();
+      return;
+    }
+
+    cashSearchSuggestions.innerHTML = searchSuggestions.map((product, index) => `
+      <button type="button" class="cash-suggestion-item" data-index="${index}">
+        <span class="cash-suggestion-name">${product.nazvanie || ""}</span>
+        <span class="cash-suggestion-meta">Barcode: ${barcode} | Stock: ${product.kolichestvo ?? 0} | ${(product.barcodes || "no barcode")}</span>
+      </button>
+    `).join("");
+
+    cashSearchSuggestions.classList.remove("hidden");
+    cashSearchSuggestions.querySelectorAll(".cash-suggestion-item").forEach((item) => {
+      item.addEventListener("mousedown", (event) => {
+        event.preventDefault();
+        const index = Number(item.dataset.index || -1);
+        const product = searchSuggestions[index];
+        if (!product) {
+          return;
+        }
+        addProductToCart(product);
+        cashSearchInput.value = "";
+        cashSearchInput.focus();
+        closeSuggestions();
+      });
+    });
+  }
+
+  function refreshSuggestionSelection() {
+    cashSearchSuggestions.querySelectorAll(".cash-suggestion-item").forEach((item, index) => {
+      item.classList.toggle("active", index === activeSuggestionIndex);
     });
   }
 
