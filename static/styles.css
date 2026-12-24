@@ -2097,6 +2097,17 @@ h2 {
     min-width: 82px;
   }
 
+  /* Маркер обновления и строка-статус — крупнее под телефон */
+  .scanner-version-badge {
+    font-size: 0.8rem;
+    padding: 3px 10px;
+  }
+
+  .scanner-controls-status {
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
   /* Модалка сканера целиком помещается в экран даже в альбомной
      ориентации — при переполнении даём прокрутку. */
   .modal-backdrop {
