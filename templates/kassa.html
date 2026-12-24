@@ -144,7 +144,6 @@
     <td class="cash-line-number" data-label="№"></td>
     <td data-label="Наименование">
       <div class="cash-product-name"></div>
-      <div class="cash-product-meta"></div>
     </td>
     <td data-label="Количество"><input type="number" min="1" step="1" value="1" class="cash-qty-input"></td>
     <td data-label="Цена"><input type="number" min="0" step="1" value="0" class="cash-price-input retail-price-input"></td>
@@ -326,7 +325,6 @@
     cashSearchSuggestions.innerHTML = searchSuggestions.map((product, index) => `
       <button type="button" class="cash-suggestion-item ${index === activeSuggestionIndex ? "active" : ""}" data-index="${index}">
         <span class="cash-suggestion-name">${product.nazvanie || ""}</span>
-        <span class="cash-suggestion-meta">Остаток: ${product.kolichestvo ?? 0} • ${(product.barcodes || "без штрихкода")}</span>
       </button>
     `).join("");
 
@@ -555,7 +553,6 @@
       const fragment = cashRowTemplate.content.cloneNode(true);
       const row = fragment.querySelector("tr");
       row.querySelector(".cash-product-name").textContent = item.nazvanie;
-      row.querySelector(".cash-product-meta").textContent = `Остаток: ${item.kolichestvo} • ${item.barcodes || "без штрихкода"}`;
       const qtyInput = row.querySelector(".cash-qty-input");
       const retailPriceInput = row.querySelector(".retail-price-input");
       const wholesalePriceInput = row.querySelector(".wholesale-price-input");
