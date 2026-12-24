@@ -1389,12 +1389,19 @@ h2 {
   gap: 6px;
 }
 
+.cash-cell-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .cash-cell-display {
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px dashed var(--line);
-  border-radius: 10px;
-  background: rgba(15, 86, 44, 0.04);
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
   font: inherit;
   font-weight: 800;
   color: var(--text);
@@ -1405,7 +1412,12 @@ h2 {
 
 .cash-cell-display:hover,
 .cash-cell-display:focus-visible {
-  border-color: var(--accent);
+  background: rgba(15, 86, 44, 0.08);
+}
+
+.retail-view-qty,
+.wholesale-view-qty {
+  color: var(--accent);
 }
 
 .cash-cell-edit {
@@ -1830,10 +1842,13 @@ h2 {
     gap: 8px;
   }
 
+  .cash-cell-view {
+    gap: 8px;
+  }
+
   .cash-cell-display {
-    padding: 12px;
+    padding: 8px;
     font-size: 1rem;
-    border-style: solid;
   }
 
   .cash-cell-edit {

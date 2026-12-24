@@ -146,7 +146,14 @@
     </td>
     <td class="retail-col" data-label="Кол-во/Цена/Сумма">
       <div class="cash-cell">
-        <button type="button" class="cash-cell-display retail-display"></button>
+        <div class="cash-cell-view retail-view">
+          <span class="qty-stepper">
+            <button type="button" class="qty-step-btn qty-minus">−</button>
+            <button type="button" class="cash-cell-display retail-view-qty"></button>
+            <button type="button" class="qty-step-btn qty-plus">+</button>
+          </span>
+          <button type="button" class="cash-cell-display retail-view-rest"></button>
+        </div>
         <div class="cash-cell-edit retail-edit hidden">
           <span class="qty-stepper">
             <button type="button" class="qty-step-btn qty-minus">−</button>
@@ -161,7 +168,14 @@
     </td>
     <td class="wholesale-col hidden" data-label="Кол-во/Цена/Сумма оптом">
       <div class="cash-cell">
-        <button type="button" class="cash-cell-display wholesale-display"></button>
+        <div class="cash-cell-view wholesale-view">
+          <span class="qty-stepper">
+            <button type="button" class="qty-step-btn qty-minus">−</button>
+            <button type="button" class="cash-cell-display wholesale-view-qty"></button>
+            <button type="button" class="qty-step-btn qty-plus">+</button>
+          </span>
+          <button type="button" class="cash-cell-display wholesale-view-rest"></button>
+        </div>
         <div class="cash-cell-edit wholesale-edit hidden">
           <span class="qty-stepper">
             <button type="button" class="qty-step-btn qty-minus">−</button>
@@ -579,8 +593,8 @@
       const qtyInputs = Array.from(row.querySelectorAll(".cash-qty-input"));
       const retailPriceInput = row.querySelector(".retail-price-input");
       const wholesalePriceInput = row.querySelector(".wholesale-price-input");
-      const retailDisplay = row.querySelector(".retail-display");
-      const wholesaleDisplay = row.querySelector(".wholesale-display");
+      const retailView = row.querySelector(".retail-view");
+      const wholesaleView = row.querySelector(".wholesale-view");
       const retailEdit = row.querySelector(".retail-edit");
       const wholesaleEdit = row.querySelector(".wholesale-edit");
       qtyInputs.forEach((input) => {
@@ -595,8 +609,10 @@
         const qty = Number(item.quantity || 0);
         const retailSum = qty * Number(item.tsena_prodazhi || 0);
         const wholesaleSum = qty * Number(item.tsena_optom || 0);
-        retailDisplay.textContent = `${qty}шт × ${formatMoney(item.tsena_prodazhi)}тг = ${formatMoney(retailSum)}тг`;
-        wholesaleDisplay.textContent = `${qty}шт × ${formatMoney(item.tsena_optom)}тг = ${formatMoney(wholesaleSum)}тг`;
+        row.querySelector(".retail-view-qty").textContent = `${qty}шт`;
+        row.querySelector(".retail-view-rest").textContent = `× ${formatMoney(item.tsena_prodazhi)}тг = ${formatMoney(retailSum)}тг`;
+        row.querySelector(".wholesale-view-qty").textContent = `${qty}шт`;
+        row.querySelector(".wholesale-view-rest").textContent = `× ${formatMoney(item.tsena_optom)}тг = ${formatMoney(wholesaleSum)}тг`;
       }
 
       function syncRowTotals(quantityValue) {
@@ -606,66 +622,73 @@
         recalcTotal();
       }
 
-      function closeEditor(displayEl, editEl) {
-        editEl.classList.add("hidden");
-        displayEl.classList.remove("hidden");
-        updateRowDisplays();
+      function applyQuantity(nextValue) {
+        item.quantity = nextValue;
+        qtyInputs.forEach((input) => {
+          input.value = nextValue;
+        });
+        syncRowTotals(nextValue);
       }
 
-      function bindCellEditor(displayEl, editEl) {
-        displayEl.addEventListener("click", () => {
-          displayEl.classList.add("hidden");
-          editEl.classList.remove("hidden");
-          const field = editEl.querySelector(".cash-qty-input");
-          field.focus();
-          field.select();
+      function removeItemFromCart() {
+        const index = cart.findIndex((cartItem) => cartItem.uuid === item.uuid);
+        if (index >= 0) {
+          cart.splice(index, 1);
+          renderCart();
+        }
+      }
+
+      function bindStepper(minusBtn, plusBtn) {
+        plusBtn.addEventListener("click", () => {
+          applyQuantity(Math.max(1, Number(item.quantity || 1)) + 1);
+        });
+
+        minusBtn.addEventListener("click", () => {
+          const current = Math.max(1, Number(item.quantity || 1));
+          if (current <= 1) {
+            removeItemFromCart();
+            return;
+          }
+          applyQuantity(current - 1);
+        });
+      }
+
+      function bindCellEditor(viewEl, editEl) {
+        viewEl.querySelectorAll(".cash-cell-display").forEach((displayBtn) => {
+          displayBtn.addEventListener("click", () => {
+            viewEl.classList.add("hidden");
+            editEl.classList.remove("hidden");
+            const field = editEl.querySelector(".cash-qty-input");
+            field.focus();
+            field.select();
+          });
         });
 
         editEl.addEventListener("focusout", (event) => {
           if (event.relatedTarget && editEl.contains(event.relatedTarget)) {
             return;
           }
-          closeEditor(displayEl, editEl);
+          editEl.classList.add("hidden");
+          viewEl.classList.remove("hidden");
+          updateRowDisplays();
         });
 
         editEl.addEventListener("keydown", (event) => {
           if (event.key === "Enter" || event.key === "Escape") {
             event.preventDefault();
-            closeEditor(displayEl, editEl);
-            displayEl.focus();
+            editEl.classList.add("hidden");
+            viewEl.classList.remove("hidden");
+            updateRowDisplays();
+            viewEl.querySelector(".cash-cell-display").focus();
           }
         });
 
-        editEl.querySelector(".qty-plus").addEventListener("click", () => {
-          const nextValue = Math.max(1, Number(item.quantity || 1)) + 1;
-          item.quantity = nextValue;
-          qtyInputs.forEach((input) => {
-            input.value = nextValue;
-          });
-          syncRowTotals(nextValue);
-        });
-
-        editEl.querySelector(".qty-minus").addEventListener("click", () => {
-          const current = Math.max(1, Number(item.quantity || 1));
-          if (current <= 1) {
-            const index = cart.findIndex((cartItem) => cartItem.uuid === item.uuid);
-            if (index >= 0) {
-              cart.splice(index, 1);
-              renderCart();
-            }
-            return;
-          }
-          const nextValue = current - 1;
-          item.quantity = nextValue;
-          qtyInputs.forEach((input) => {
-            input.value = nextValue;
-          });
-          syncRowTotals(nextValue);
-        });
+        bindStepper(viewEl.querySelector(".qty-minus"), viewEl.querySelector(".qty-plus"));
+        bindStepper(editEl.querySelector(".qty-minus"), editEl.querySelector(".qty-plus"));
       }
 
-      bindCellEditor(retailDisplay, retailEdit);
-      bindCellEditor(wholesaleDisplay, wholesaleEdit);
+      bindCellEditor(retailView, retailEdit);
+      bindCellEditor(wholesaleView, wholesaleEdit);
       updateRowDisplays();
 
       function normalizePriceInput(input, key) {
