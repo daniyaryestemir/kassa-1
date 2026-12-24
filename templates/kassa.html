@@ -157,11 +157,11 @@
         <div class="cash-cell-edit retail-edit hidden">
           <span class="qty-stepper">
             <button type="button" class="qty-step-btn qty-minus">−</button>
-            <input type="number" inputmode="numeric" min="1" step="1" value="1" class="cash-qty-input">шт
+            <input type="text" inputmode="numeric" pattern="[0-9]*" value="1" class="cash-qty-input">шт
             <button type="button" class="qty-step-btn qty-plus">+</button>
           </span>
           ×
-          <input type="number" inputmode="numeric" min="0" step="1" value="0" class="cash-price-input retail-price-input">тг =
+          <input type="text" inputmode="numeric" pattern="[0-9]*" value="0" class="cash-price-input retail-price-input">тг =
           <span class="retail-sum cash-cell-sum"></span>
         </div>
       </div>
@@ -179,11 +179,11 @@
         <div class="cash-cell-edit wholesale-edit hidden">
           <span class="qty-stepper">
             <button type="button" class="qty-step-btn qty-minus">−</button>
-            <input type="number" inputmode="numeric" min="1" step="1" value="1" class="cash-qty-input">шт
+            <input type="text" inputmode="numeric" pattern="[0-9]*" value="1" class="cash-qty-input">шт
             <button type="button" class="qty-step-btn qty-plus">+</button>
           </span>
           ×
-          <input type="number" inputmode="numeric" min="0" step="1" value="0" class="cash-price-input wholesale-price-input">тг =
+          <input type="text" inputmode="numeric" pattern="[0-9]*" value="0" class="cash-price-input wholesale-price-input">тг =
           <span class="wholesale-sum cash-cell-sum"></span>
         </div>
       </div>
@@ -686,6 +686,15 @@
         bindStepper(viewEl.querySelector(".qty-minus"), viewEl.querySelector(".qty-plus"));
         bindStepper(editEl.querySelector(".qty-minus"), editEl.querySelector(".qty-plus"));
       }
+
+      qtyInputs.concat([retailPriceInput, wholesalePriceInput]).forEach((input) => {
+        input.addEventListener("focus", () => {
+          input.select();
+          requestAnimationFrame(() => {
+            input.select();
+          });
+        });
+      });
 
       bindCellEditor(retailView, retailEdit);
       bindCellEditor(wholesaleView, wholesaleEdit);
