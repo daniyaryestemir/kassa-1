@@ -1420,11 +1420,6 @@ h2 {
   background: rgba(15, 86, 44, 0.08);
 }
 
-.retail-view-qty,
-.wholesale-view-qty {
-  color: var(--accent);
-}
-
 .cash-cell-edit {
   display: flex;
   flex-wrap: wrap;
@@ -1447,7 +1442,7 @@ h2 {
 
 .cash-cell-sum {
   font-weight: 800;
-  color: var(--accent);
+  color: var(--text);
   white-space: nowrap;
 }
 
@@ -1468,7 +1463,7 @@ h2 {
   font: inherit;
   font-weight: 800;
   line-height: 1;
-  color: var(--accent);
+  color: var(--text);
   cursor: pointer;
 }
 
