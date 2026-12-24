@@ -1393,19 +1393,24 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
 }
 
 .cash-cell-display {
-  padding: 6px 8px;
+  height: 36px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   font: inherit;
   font-weight: 800;
   color: var(--text);
-  text-align: center;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -1453,14 +1458,15 @@ h2 {
 }
 
 .qty-step-btn {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #fff;
+  font: inherit;
   font-weight: 800;
-  font-size: 1.15rem;
   line-height: 1;
   color: var(--accent);
   cursor: pointer;
@@ -1843,11 +1849,12 @@ h2 {
   }
 
   .cash-cell-view {
-    gap: 8px;
+    gap: 4px;
   }
 
   .cash-cell-display {
-    padding: 8px;
+    height: 44px;
+    padding: 0 6px;
     font-size: 1rem;
   }
 
@@ -1875,7 +1882,7 @@ h2 {
   .qty-step-btn {
     width: 44px;
     height: 44px;
-    font-size: 1.35rem;
+    font-size: 1rem;
   }
 
   .cash-product-name {
