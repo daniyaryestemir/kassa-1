@@ -1977,7 +1977,7 @@ h2 {
   .cash-total-inline .cash-total-caption {
     text-transform: none;
     letter-spacing: 0;
-    font-size: 1rem;
+    font-size: 1.2rem;
     font-weight: 800;
     color: var(--text);
     white-space: nowrap;
