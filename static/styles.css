@@ -1812,7 +1812,9 @@ h2 {
   text-align: center;
 }
 
-/* «Товар не найден» — сообщение ПРЯМО НА КВАДРАТЕ сканера, поверх видео */
+/* «Товар не найден» — сообщение ПРЯМО НА КВАДРАТЕ сканера, поверх видео.
+   Без заливки экрана — только текст с тенью, чтобы читалось поверх
+   любой картинки с камеры. */
 .scanner-hit-miss {
   position: absolute;
   inset: 0;
@@ -1825,7 +1827,6 @@ h2 {
   padding: 16px;
   text-align: center;
   pointer-events: none;
-  background: rgba(96, 8, 8, 0.78);
   animation: scanner-shake 0.32s ease;
 }
 
@@ -1834,7 +1835,9 @@ h2 {
   font-weight: 800;
   color: #ff8787;
   letter-spacing: 0.03em;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.9),
+    0 0 18px rgba(0, 0, 0, 0.8);
 }
 
 .scanner-hit-miss-code {
@@ -1843,12 +1846,9 @@ h2 {
   font-weight: 700;
   color: #ffffff;
   word-break: break-all;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-}
-
-.scanner-status-error {
-  color: #ff6b6b !important;
-  font-weight: 700;
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.9),
+    0 0 18px rgba(0, 0, 0, 0.8);
 }
 
 @keyframes scanner-shake {

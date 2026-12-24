@@ -128,7 +128,7 @@
 <div class="modal-backdrop hidden" id="scannerModal">
   <div class="modal-card scanner-modal-card">
     <div class="panel-head">
-      <h2>Сканировать штрихкод <span class="scanner-version-badge" id="scannerVersionBadge">v6</span></h2>
+      <h2>Сканировать штрихкод <span class="scanner-version-badge" id="scannerVersionBadge">v7</span></h2>
       <button type="button" class="icon-button" id="closeScannerModal">×</button>
     </div>
     <div class="scanner-reader" id="mobileScannerReader"></div>
@@ -460,7 +460,8 @@
   }
 
   // Показывает сообщение «Товар не найден» ПРЯМО НА КВАДРАТЕ сканера
-  // (поверх видео). Через 3 секунды исчезает, сканер продолжает работать.
+  // (поверх видео) — одно сообщение, без дубля в статусе под видео.
+  // Через 3 секунды исчезает, сканер продолжает работать.
   let scannerNotFoundTimer = null;
 
   function showScannerNotFound(value) {
@@ -480,8 +481,6 @@
       '<span class="scanner-hit-miss-code"></span>';
     box.querySelector(".scanner-hit-miss-code").textContent = value;
     reader.appendChild(box);
-    scannerStatusText.textContent = `Товар не найден: ${value}`;
-    scannerStatusText.classList.add("scanner-status-error");
     if (scannerNotFoundTimer) {
       clearTimeout(scannerNotFoundTimer);
     }
@@ -495,12 +494,6 @@
       if (box) {
         box.remove();
       }
-    }
-    scannerStatusText.classList.remove("scanner-status-error");
-    // Сообщение ушло — возвращаем подсказку для следующего скана
-    // (при закрытии модалки статус всё равно перезапишется ниже).
-    if (scannerStatusText.textContent.startsWith("Товар не найден")) {
-      scannerStatusText.textContent = "Наведите камеру на штрихкод.";
     }
     if (scannerNotFoundTimer) {
       clearTimeout(scannerNotFoundTimer);
