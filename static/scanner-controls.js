@@ -9,7 +9,7 @@
   // Версия панели управления сканером. Если вы видите другую цифру —
   // значит браузер отдал НОВЫЙ файл; если старую или строку нет вовсе —
   // обновите страницу с очисткой кэша (Ctrl+F5 / Загрузить без кэша).
-  const SCANNER_CONTROLS_VERSION = "v3";
+  const SCANNER_CONTROLS_VERSION = "v4";
 
   function getCapabilitiesSafe(scanner) {
     try {
