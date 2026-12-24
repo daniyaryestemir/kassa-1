@@ -2299,6 +2299,13 @@ td a,
     align-items: stretch;
   }
 
+  .toolbar .ghost-link {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
   .search-form input {
     min-width: 0;
   }
