@@ -145,28 +145,22 @@
       </div>
     </td>
     <td class="retail-col" data-label="Кол-во/Цена/Сумма">
-      <div class="cash-mobile-row">
-        <div class="cash-mobile-field">
-          <input type="number" inputmode="numeric" min="1" step="1" value="1" class="cash-qty-input"> шт
-        </div>
-        <div class="cash-mobile-field">
-          <input type="number" inputmode="numeric" min="0" step="1" value="0" class="cash-price-input retail-price-input"> тг
-        </div>
-        <div class="cash-mobile-field cash-mobile-sum">
-          <span class="retail-sum"></span>
+      <div class="cash-cell">
+        <button type="button" class="cash-cell-display retail-display"></button>
+        <div class="cash-cell-edit retail-edit hidden">
+          <input type="number" inputmode="numeric" min="1" step="1" value="1" class="cash-qty-input">шт ×
+          <input type="number" inputmode="numeric" min="0" step="1" value="0" class="cash-price-input retail-price-input">тг =
+          <span class="retail-sum cash-cell-sum"></span>
         </div>
       </div>
     </td>
     <td class="wholesale-col hidden" data-label="Кол-во/Цена/Сумма оптом">
-      <div class="cash-mobile-row">
-        <div class="cash-mobile-field">
-          <input type="number" inputmode="numeric" min="1" step="1" value="1" class="cash-qty-input"> шт
-        </div>
-        <div class="cash-mobile-field">
-          <input type="number" inputmode="numeric" min="0" step="1" value="0" class="cash-price-input wholesale-price-input"> тг
-        </div>
-        <div class="cash-mobile-field cash-mobile-sum">
-          <span class="wholesale-sum"></span>
+      <div class="cash-cell">
+        <button type="button" class="cash-cell-display wholesale-display"></button>
+        <div class="cash-cell-edit wholesale-edit hidden">
+          <input type="number" inputmode="numeric" min="1" step="1" value="1" class="cash-qty-input">шт ×
+          <input type="number" inputmode="numeric" min="0" step="1" value="0" class="cash-price-input wholesale-price-input">тг =
+          <span class="wholesale-sum cash-cell-sum"></span>
         </div>
       </div>
     </td>
@@ -572,20 +566,70 @@
       const fragment = cashRowTemplate.content.cloneNode(true);
       const row = fragment.querySelector("tr");
       row.querySelector(".cash-product-name").textContent = item.nazvanie;
-      const qtyInput = row.querySelector(".cash-qty-input");
+      const qtyInputs = Array.from(row.querySelectorAll(".cash-qty-input"));
       const retailPriceInput = row.querySelector(".retail-price-input");
       const wholesalePriceInput = row.querySelector(".wholesale-price-input");
-      qtyInput.value = item.quantity;
+      const retailDisplay = row.querySelector(".retail-display");
+      const wholesaleDisplay = row.querySelector(".wholesale-display");
+      const retailEdit = row.querySelector(".retail-edit");
+      const wholesaleEdit = row.querySelector(".wholesale-edit");
+      qtyInputs.forEach((input) => {
+        input.value = item.quantity;
+      });
       retailPriceInput.value = item.tsena_prodazhi;
       wholesalePriceInput.value = item.tsena_optom;
       row.querySelector(".retail-sum").textContent = formatMoney(item.quantity * item.tsena_prodazhi);
       row.querySelector(".wholesale-sum").textContent = formatMoney(item.quantity * item.tsena_optom);
 
+      function updateRowDisplays() {
+        const qty = Number(item.quantity || 0);
+        const retailSum = qty * Number(item.tsena_prodazhi || 0);
+        const wholesaleSum = qty * Number(item.tsena_optom || 0);
+        retailDisplay.textContent = `${qty}шт × ${formatMoney(item.tsena_prodazhi)}тг = ${formatMoney(retailSum)}тг`;
+        wholesaleDisplay.textContent = `${qty}шт × ${formatMoney(item.tsena_optom)}тг = ${formatMoney(wholesaleSum)}тг`;
+      }
+
       function syncRowTotals(quantityValue) {
         row.querySelector(".retail-sum").textContent = formatMoney(quantityValue * Number(item.tsena_prodazhi || 0));
         row.querySelector(".wholesale-sum").textContent = formatMoney(quantityValue * Number(item.tsena_optom || 0));
+        updateRowDisplays();
         recalcTotal();
       }
+
+      function closeEditor(displayEl, editEl) {
+        editEl.classList.add("hidden");
+        displayEl.classList.remove("hidden");
+        updateRowDisplays();
+      }
+
+      function bindCellEditor(displayEl, editEl) {
+        displayEl.addEventListener("click", () => {
+          displayEl.classList.add("hidden");
+          editEl.classList.remove("hidden");
+          const field = editEl.querySelector(".cash-qty-input");
+          field.focus();
+          field.select();
+        });
+
+        editEl.addEventListener("focusout", (event) => {
+          if (event.relatedTarget && editEl.contains(event.relatedTarget)) {
+            return;
+          }
+          closeEditor(displayEl, editEl);
+        });
+
+        editEl.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === "Escape") {
+            event.preventDefault();
+            closeEditor(displayEl, editEl);
+            displayEl.focus();
+          }
+        });
+      }
+
+      bindCellEditor(retailDisplay, retailEdit);
+      bindCellEditor(wholesaleDisplay, wholesaleEdit);
+      updateRowDisplays();
 
       function normalizePriceInput(input, key) {
         const rawValue = input.value.trim();
@@ -609,26 +653,28 @@
         syncRowTotals(Number(item.quantity || 0));
       }
 
-      qtyInput.addEventListener("input", () => {
-        const rawValue = qtyInput.value.trim();
-        if (!rawValue) {
-          return;
-        }
-        const parsedValue = Math.floor(Number(rawValue));
-        if (!Number.isFinite(parsedValue)) {
-          return;
-        }
-        const nextValue = Math.max(1, parsedValue);
-        item.quantity = nextValue;
-        syncRowTotals(nextValue);
-      });
+      qtyInputs.forEach((qtyInput) => {
+        qtyInput.addEventListener("input", () => {
+          const rawValue = qtyInput.value.trim();
+          if (!rawValue) {
+            return;
+          }
+          const parsedValue = Math.floor(Number(rawValue));
+          if (!Number.isFinite(parsedValue)) {
+            return;
+          }
+          const nextValue = Math.max(1, parsedValue);
+          item.quantity = nextValue;
+          syncRowTotals(nextValue);
+        });
 
-      qtyInput.addEventListener("blur", () => {
-        const parsedValue = Math.floor(Number(qtyInput.value || item.quantity || 1));
-        const nextValue = Number.isFinite(parsedValue) ? Math.max(1, parsedValue) : Math.max(1, Number(item.quantity || 1));
-        item.quantity = nextValue;
-        qtyInput.value = nextValue;
-        syncRowTotals(nextValue);
+        qtyInput.addEventListener("blur", () => {
+          const parsedValue = Math.floor(Number(qtyInput.value || item.quantity || 1));
+          const nextValue = Number.isFinite(parsedValue) ? Math.max(1, parsedValue) : Math.max(1, Number(item.quantity || 1));
+          item.quantity = nextValue;
+          qtyInput.value = nextValue;
+          syncRowTotals(nextValue);
+        });
       });
 
       retailPriceInput.addEventListener("input", () => {

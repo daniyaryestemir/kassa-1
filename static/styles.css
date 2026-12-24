@@ -1383,6 +1383,57 @@ h2 {
   color: var(--text);
 }
 
+.cash-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cash-cell-display {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: rgba(15, 86, 44, 0.04);
+  font: inherit;
+  font-weight: 800;
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cash-cell-display:hover,
+.cash-cell-display:focus-visible {
+  border-color: var(--accent);
+}
+
+.cash-cell-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.cash-cell-edit .cash-qty-input {
+  width: 64px;
+  text-align: center;
+}
+
+.cash-cell-edit .cash-price-input {
+  width: 88px;
+  text-align: center;
+}
+
+.cash-cell-sum {
+  font-weight: 800;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
 .cash-product-row {
   display: flex;
   justify-content: space-between;
@@ -1746,48 +1797,35 @@ h2 {
     content: none;
   }
 
-  .cash-mobile-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  .cash-cell {
     gap: 8px;
   }
 
-  .cash-mobile-field {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-weight: 700;
-    color: var(--muted);
-  }
-
-  .cash-mobile-field .cash-qty-input {
-    width: 55px;
-    min-height: 40px;
-    text-align: center;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 6px;
-  }
-
-  .cash-mobile-field .cash-price-input {
-    width: 80px;
-    min-height: 40px;
-    text-align: center;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 6px;
-  }
-
-  .cash-mobile-sum {
-    font-weight: 800;
-    color: var(--accent);
+  .cash-cell-display {
+    padding: 12px;
     font-size: 1rem;
+    border-style: solid;
   }
 
-  .cash-mobile-sum span {
-    min-width: 70px;
-    text-align: right;
+  .cash-cell-edit {
+    gap: 8px;
+    padding: 12px;
+    background: rgba(15, 86, 44, 0.04);
+    border-radius: 10px;
+  }
+
+  .cash-cell-edit .cash-qty-input {
+    width: 62px;
+    min-height: 46px;
+  }
+
+  .cash-cell-edit .cash-price-input {
+    width: 96px;
+    min-height: 46px;
+  }
+
+  .cash-cell-sum {
+    font-size: 1.05rem;
   }
 
   .cash-product-name {
@@ -1796,36 +1834,6 @@ h2 {
 
   .cash-product-meta {
     font-size: 0.82rem;
-  }
-
-  .cash-qty-input {
-    width: 100%;
-    min-height: 46px;
-  }
-
-  .cash-table td[data-label="Кол-во/Цена"],
-  .cash-table td[data-label="Кол-во/Опт"] {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .cash-table td[data-label="Кол-во/Цена"]::before,
-  .cash-table td[data-label="Кол-во/Опт"]::before {
-    content: none;
-  }
-
-  .cash-table td[data-label="Кол-во/Цена"] .cash-qty-input,
-  .cash-table td[data-label="Кол-во/Опт"] .cash-qty-input {
-    width: 70px;
-    min-height: 46px;
-  }
-
-  .cash-table td[data-label="Кол-во/Цена"] .cash-price-input,
-  .cash-table td[data-label="Кол-во/Опт"] .cash-price-input {
-    width: 100px;
-    min-height: 46px;
   }
 
   .cash-price,
