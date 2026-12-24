@@ -9,7 +9,7 @@
   // Версия панели управления сканером. Если вы видите другую цифру —
   // значит браузер отдал НОВЫЙ файл; если старую или строку нет вовсе —
   // обновите страницу с очисткой кэша (Ctrl+F5 / Загрузить без кэша).
-  const SCANNER_CONTROLS_VERSION = "v4";
+  const SCANNER_CONTROLS_VERSION = "v5";
 
   // --- Звуковые сигналы сканера (общие для всех страниц) ---
   // Двухтон при удачном скане, низкий гудок — когда товар не найден.
@@ -48,7 +48,26 @@
     osc.stop(start + duration + 0.03);
   }
 
+  // Вибрация в те же моменты, что и звук: короткая двойная — удачно,
+  // длинная двойная — не найдено. Работает на Android; iOS/Safari
+  // не даёт сайтам вибрировать (там будет только звук).
+  function vibrateScan(kind) {
+    try {
+      if (typeof navigator.vibrate !== "function") {
+        return;
+      }
+      if (kind === "ok") {
+        navigator.vibrate([60, 40, 60]);
+      } else {
+        navigator.vibrate([300, 70, 300]);
+      }
+    } catch (error) {
+      // Вибрация не критична — игнорируем.
+    }
+  }
+
   window.playScanSound = function (kind) {
+    vibrateScan(kind);
     window.initScanAudio();
     if (!scanAudioCtx) {
       return;
