@@ -775,6 +775,46 @@ def load_cash_products() -> list[dict[str, Any]]:
     return rows
 
 
+def load_quick_products() -> list[dict[str, Any]]:
+    """Быстрые товары (кнопки) для кассы — из таблицы bistrie_tovary.
+
+    Возвращает товары в том же формате, что и load_cash_products,
+    плюс nazvanie_knopki (подпись кнопки) и position (порядок).
+    """
+    rows = fetch_all(
+        """
+        SELECT
+            t.uuid,
+            t.nazvanie,
+            t.kolichestvo,
+            t.tsena_zakupki,
+            t.tsena_prodazhi,
+            t.tsena_optom,
+            bt.nazvanie_knopki,
+            bt.position,
+            GROUP_CONCAT(DISTINCT d.shtrih_kod ORDER BY d.shtrih_kod SEPARATOR ', ') AS barcodes
+        FROM bistrie_tovary bt
+        JOIN tovary t ON t.uuid = bt.bistri_uuid
+        LEFT JOIN dop_shtrih_kody d ON d.tovar_uuid = t.uuid AND d.is_deleted = 0
+        WHERE bt.is_deleted = 0 AND t.is_deleted = 0
+        GROUP BY t.uuid, t.nazvanie, t.kolichestvo, t.tsena_zakupki,
+                 t.tsena_prodazhi, t.tsena_optom, bt.nazvanie_knopki, bt.position
+        ORDER BY bt.position ASC, t.nazvanie ASC
+        """
+    )
+    for row in rows:
+        row["kolichestvo"] = float(row.get("kolichestvo") or 0)
+        row["tsena_zakupki"] = float(row.get("tsena_zakupki") or 0)
+        row["tsena_prodazhi"] = float(row.get("tsena_prodazhi") or 0)
+        row["tsena_optom"] = float(row.get("tsena_optom") or 0)
+        row["barcode_rows"] = [
+            barcode.strip()
+            for barcode in str(row.get("barcodes") or "").split(",")
+            if barcode.strip()
+        ]
+    return rows
+
+
 def load_barcode_print_queue(limit: int = 300) -> list[dict[str, Any]]:
     rows = fetch_all(
         """
@@ -2984,6 +3024,14 @@ def api_kassa_products():
         )
     except DatabaseError as exc:
         return jsonify({"ok": False, "error": str(exc)}), 400
+
+
+@app.route("/api/kassa/quick-products")
+def api_kassa_quick_products():
+    try:
+        return jsonify({"ok": True, "products": load_quick_products()})
+    except DatabaseError as exc:
+        return jsonify({"ok": False, "error": str(exc), "products": []}), 400
 
 
 @app.route("/api/nomenklatura")

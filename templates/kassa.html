@@ -15,6 +15,7 @@
         <button type="button" class="kassa-mode-pill retail" id="toggleWholesaleButton">Для оптовиков</button>
       </div>
       <div class="kassa-top-actions">
+        <button type="button" class="secondary-button" id="openQuickProductsButton">Быстрые товары</button>
         <button type="button" class="secondary-button" id="clearCartButton">Очистить чек</button>
       </div>
     </div>
@@ -128,13 +129,26 @@
 <div class="modal-backdrop hidden" id="scannerModal">
   <div class="modal-card scanner-modal-card">
     <div class="panel-head">
-      <h2>Сканировать штрихкод <span class="scanner-version-badge" id="scannerVersionBadge">v11</span></h2>
+      <h2>Сканировать штрихкод <span class="scanner-version-badge" id="scannerVersionBadge">v12</span></h2>
       <button type="button" class="icon-button" id="closeScannerModal">×</button>
     </div>
     <div class="scanner-reader" id="mobileScannerReader"></div>
     <div class="scanner-status" id="scannerStatusText">Наведите камеру на штрихкод.</div>
     <div class="form-actions">
       <button type="button" class="secondary-button" id="cancelScannerButton">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="quickProductsModal">
+  <div class="modal-card quick-products-modal-card">
+    <div class="panel-head">
+      <h2>Быстрые товары</h2>
+      <button type="button" class="icon-button" id="closeQuickProductsModal">×</button>
+    </div>
+    <div class="quick-products-grid" id="quickProductsGrid"></div>
+    <div class="form-actions">
+      <button type="button" class="secondary-button" id="cancelQuickProductsButton">Закрыть</button>
     </div>
   </div>
 </div>
@@ -207,6 +221,11 @@
   const openScannerButton = document.getElementById("openScannerButton");
   const toggleWholesaleButton = document.getElementById("toggleWholesaleButton");
   const clearCartButton = document.getElementById("clearCartButton");
+  const openQuickProductsButton = document.getElementById("openQuickProductsButton");
+  const quickProductsModal = document.getElementById("quickProductsModal");
+  const quickProductsGrid = document.getElementById("quickProductsGrid");
+  const closeQuickProductsModal = document.getElementById("closeQuickProductsModal");
+  const cancelQuickProductsButton = document.getElementById("cancelQuickProductsButton");
   const cashTotalValue = document.getElementById("cashTotalValue");
   const cashTotalValueMobile = document.getElementById("cashTotalValueMobile");
   const openPaymentButton = document.getElementById("openPaymentButton");
@@ -1079,7 +1098,81 @@
     cart.splice(0, cart.length);
     renderCart();
   });
+  // --- Быстрые товары: сетка кнопок из bistrie_tovary ---
+  // Кнопка в верхней панели рядом с «Очистить чек». По нажатию на карточку
+  // товар добавляется в чек (со звуком), окно закрывается.
+  let quickProductsLoading = false;
+
+  async function fetchQuickProducts() {
+    try {
+      const response = await fetch("/api/kassa/quick-products", { cache: "no-store" });
+      const data = await response.json();
+      return data.ok && Array.isArray(data.products) ? data.products : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function renderQuickProducts(products) {
+    quickProductsGrid.innerHTML = "";
+    if (!products.length) {
+      const empty = document.createElement("div");
+      empty.className = "quick-products-empty";
+      empty.textContent = "Быстрые товары не настроены.";
+      quickProductsGrid.appendChild(empty);
+      return;
+    }
+    products.forEach((product) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "quick-product-button";
+
+      const name = document.createElement("span");
+      name.className = "quick-product-name";
+      name.textContent = product.nazvanie_knopki || product.nazvanie || "Товар";
+
+      const title = document.createElement("span");
+      title.className = "quick-product-title";
+      title.textContent = product.nazvanie || "";
+
+      const price = document.createElement("span");
+      price.className = "quick-product-price";
+      price.textContent = `${formatMoney(product.tsena_prodazhi || 0)} ₸`;
+
+      button.append(name, title, price);
+      button.addEventListener("click", () => {
+        if (window.playScanSound) window.playScanSound("ok");
+        addProductToCart(product);
+        closeQuickProductsModalFn();
+      });
+      quickProductsGrid.appendChild(button);
+    });
+  }
+
+  async function openQuickProductsModalFn() {
+    if (quickProductsLoading) {
+      return;
+    }
+    quickProductsLoading = true;
+    quickProductsModal.classList.remove("hidden");
+    quickProductsGrid.innerHTML = "";
+    const loading = document.createElement("div");
+    loading.className = "quick-products-empty";
+    loading.textContent = "Загружаем...";
+    quickProductsGrid.appendChild(loading);
+    const products = await fetchQuickProducts();
+    quickProductsLoading = false;
+    renderQuickProducts(products);
+  }
+
+  function closeQuickProductsModalFn() {
+    quickProductsModal.classList.add("hidden");
+  }
+
   openPaymentButton?.addEventListener("click", openPaymentModalFn);
+  openQuickProductsButton?.addEventListener("click", openQuickProductsModalFn);
+  closeQuickProductsModal?.addEventListener("click", closeQuickProductsModalFn);
+  cancelQuickProductsButton?.addEventListener("click", closeQuickProductsModalFn);
   openScannerButton?.addEventListener("click", openScannerModalFn);
   closePaymentModal?.addEventListener("click", closePaymentModalFn);
   cancelPaymentButton?.addEventListener("click", closePaymentModalFn);

@@ -2695,3 +2695,74 @@ td a,
     margin-top: 10px;
   }
 }
+
+/* --- Быстрые товары: сетка кнопок на кассе --- */
+.quick-products-modal-card {
+  max-width: 760px;
+  width: calc(100vw - 32px);
+}
+
+.quick-products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+  max-height: 58vh;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.quick-product-button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(6, 184, 56, 0.06);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    transform 0.12s ease,
+    background 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.quick-product-button:hover {
+  background: rgba(6, 184, 56, 0.14);
+  box-shadow: 0 6px 18px rgba(6, 184, 56, 0.18);
+}
+
+.quick-product-button:active {
+  transform: scale(0.97);
+}
+
+.quick-product-name {
+  font-weight: 800;
+  font-size: 0.98rem;
+  line-height: 1.25;
+  color: var(--text, #12301c);
+}
+
+.quick-product-title {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.quick-product-price {
+  margin-top: 2px;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.quick-products-empty {
+  grid-column: 1 / -1;
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--muted);
+}
