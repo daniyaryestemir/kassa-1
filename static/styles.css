@@ -1393,9 +1393,14 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: center;
+  justify-content: safe center;
   flex-wrap: nowrap;
   gap: 6px;
+  height: 36px;
+  padding: 0 6px;
   overflow-x: auto;
+  background: rgba(15, 86, 44, 0.04);
+  border-radius: 10px;
 }
 
 .cash-cell-display {
@@ -1422,21 +1427,31 @@ h2 {
 
 .cash-cell-edit {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  justify-content: safe center;
+  flex-wrap: nowrap;
   gap: 6px;
+  height: 36px;
+  padding: 0 6px;
+  overflow-x: auto;
+  background: rgba(15, 86, 44, 0.04);
+  border-radius: 10px;
   font-weight: 700;
   color: var(--muted);
 }
 
 .cash-cell-edit .cash-qty-input {
   width: 64px;
+  height: 30px;
+  font-size: 16px;
   text-align: center;
 }
 
 .cash-cell-edit .cash-price-input {
   width: 88px;
+  height: 30px;
+  font-size: 16px;
   text-align: center;
 }
 
@@ -1660,6 +1675,10 @@ h2 {
   gap: 14px;
 }
 
+.cash-payment-grid input {
+  font-size: 16px;
+}
+
 .cash-payment-meta {
   margin-top: 14px;
   color: var(--muted);
@@ -1844,6 +1863,7 @@ h2 {
   }
 
   .cash-cell-view {
+    height: 44px;
     gap: 4px;
   }
 
@@ -1854,20 +1874,21 @@ h2 {
   }
 
   .cash-cell-edit {
-    gap: 8px;
-    padding: 12px;
-    background: rgba(15, 86, 44, 0.04);
-    border-radius: 10px;
+    height: 44px;
+    gap: 6px;
+    padding: 0 6px;
   }
 
   .cash-cell-edit .cash-qty-input {
     width: 62px;
-    min-height: 46px;
+    height: 36px;
+    min-height: 36px;
   }
 
   .cash-cell-edit .cash-price-input {
     width: 96px;
-    min-height: 46px;
+    height: 36px;
+    min-height: 36px;
   }
 
   .cash-cell-sum {
