@@ -1718,6 +1718,48 @@ h2 {
     content: none;
   }
 
+  .cash-table td[data-label="Кол-во/Цена"],
+  .cash-table td[data-label="Кол-во/Опт"] {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    background: rgba(15, 86, 44, 0.04);
+    border-radius: 10px;
+  }
+
+  .cash-table td[data-label="Кол-во/Цена"]::before,
+  .cash-table td[data-label="Кол-во/Опт"]::before {
+    content: none;
+  }
+
+  .cash-table td[data-label="Кол-во/Цена"] .cash-qty-input,
+  .cash-table td[data-label="Кол-во/Опт"] .cash-qty-input {
+    width: 60px;
+    min-height: 40px;
+    text-align: center;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px;
+  }
+
+  .cash-table td[data-label="Кол-во/Цена"] .cash-price-input,
+  .cash-table td[data-label="Кол-во/Опт"] .cash-price-input {
+    width: 90px;
+    min-height: 40px;
+    text-align: center;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px;
+  }
+
+  .cash-table td[data-label="Кол-во/Цена"] span,
+  .cash-table td[data-label="Кол-во/Опт"] span {
+    font-weight: 700;
+    color: var(--muted);
+  }
+
   .cash-product-name {
     font-size: 1rem;
   }
