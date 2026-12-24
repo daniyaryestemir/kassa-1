@@ -2048,6 +2048,28 @@ h2 {
   .scanner-reader {
     min-height: 220px;
   }
+
+  /* Мобильная версия сканера: крупные кнопки под палец */
+  .scanner-controls {
+    gap: 10px;
+  }
+
+  .scanner-control-btn {
+    min-height: 46px;
+    padding: 10px 16px;
+    font-size: 1rem;
+  }
+
+  .scanner-zoom-label {
+    min-width: 82px;
+  }
+
+  /* Модалка сканера целиком помещается в экран даже в альбомной
+     ориентации — при переполнении даём прокрутку. */
+  .modal-backdrop {
+    overflow-y: auto;
+    align-items: safe center;
+  }
 }
 
 table {
