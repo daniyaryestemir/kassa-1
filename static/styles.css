@@ -1535,10 +1535,9 @@ h2 {
   gap: 18px;
 }
 
-.cash-total-inline {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+.cash-total-panel {
+  text-align: center;
+  border: 2px solid rgba(6, 184, 56, 0.28);
 }
 
 .cash-total-caption {
@@ -1549,11 +1548,14 @@ h2 {
 }
 
 .cash-total-value {
-  margin-top: 4px;
-  font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+  margin-top: 8px;
+  font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 900;
   color: #14833b;
-  white-space: nowrap;
+}
+
+.cash-total-inline {
+  display: none;
 }
 
 .cash-last-checks {
@@ -1589,17 +1591,12 @@ h2 {
 }
 
 .cash-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  display: grid;
 }
 
 .cash-primary-button {
   min-height: 66px;
-  flex-shrink: 0;
-  padding: 0 24px;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 800;
   border-radius: 18px;
   border: 1px solid rgba(170, 33, 33, 0.26);
@@ -1950,6 +1947,10 @@ h2 {
     right: 12px;
     bottom: 10px;
     z-index: 35;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
     padding: 8px 10px;
     background: rgba(255, 255, 255, 0.95);
     border: 1px solid rgba(6, 184, 56, 0.18);
@@ -1958,23 +1959,39 @@ h2 {
     backdrop-filter: blur(8px);
   }
 
+  .cash-total-panel {
+    display: none;
+  }
+
   .cash-last-checks-panel {
     padding: 16px;
   }
 
+  .cash-total-inline {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+
   .cash-total-inline .cash-total-caption {
-    font-size: 0.75rem;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.9rem;
+    white-space: nowrap;
   }
 
   .cash-total-inline .cash-total-value {
     margin-top: 0;
-    font-size: 1.3rem;
+    font-size: 1.25rem;
+    white-space: nowrap;
   }
 
   .cash-primary-button {
     min-height: 58px;
     width: auto;
-    padding: 0 24px;
+    flex-shrink: 0;
+    padding: 0 22px;
     font-size: 1.05rem;
     border-radius: 14px;
     box-shadow: 0 10px 22px rgba(168, 42, 42, 0.26);

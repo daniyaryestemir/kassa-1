@@ -45,6 +45,11 @@
   </div>
 
   <aside class="kassa-sidebar">
+    <section class="panel cash-total-panel">
+      <div class="cash-total-caption">Сумма</div>
+      <div class="cash-total-value" id="cashTotalValue">0 ₸</div>
+    </section>
+
     <section class="panel cash-last-checks-panel">
       <div class="panel-head">
         <h2>Последние чеки</h2>
@@ -64,8 +69,8 @@
 
     <section class="cash-actions">
       <div class="cash-total-inline">
-        <div class="cash-total-caption">Сумма</div>
-        <div class="cash-total-value" id="cashTotalValue">0</div>
+        <span class="cash-total-caption">Сумма:</span>
+        <span class="cash-total-value" id="cashTotalValueMobile">0 ₸</span>
       </div>
       <button type="button" id="openPaymentButton" class="cash-primary-button">Оплатить</button>
     </section>
@@ -202,6 +207,7 @@
   const toggleWholesaleButton = document.getElementById("toggleWholesaleButton");
   const clearCartButton = document.getElementById("clearCartButton");
   const cashTotalValue = document.getElementById("cashTotalValue");
+  const cashTotalValueMobile = document.getElementById("cashTotalValueMobile");
   const openPaymentButton = document.getElementById("openPaymentButton");
   const paymentModal = document.getElementById("paymentModal");
   const closePaymentModal = document.getElementById("closePaymentModal");
@@ -282,8 +288,10 @@
 
   function recalcTotal() {
     const total = cart.reduce((sum, item) => sum + getItemTotal(item), 0);
-    cashTotalValue.textContent = formatMoney(total);
-    paymentTotalLabel.textContent = formatMoney(total);
+    const totalText = formatMoney(total);
+    cashTotalValue.textContent = totalText;
+    cashTotalValueMobile.textContent = `${totalText} ₸`;
+    paymentTotalLabel.textContent = totalText;
     return total;
   }
 
