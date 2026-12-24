@@ -128,7 +128,7 @@
 <div class="modal-backdrop hidden" id="scannerModal">
   <div class="modal-card scanner-modal-card">
     <div class="panel-head">
-      <h2>Сканировать штрихкод <span class="scanner-version-badge" id="scannerVersionBadge">v10</span></h2>
+      <h2>Сканировать штрихкод <span class="scanner-version-badge" id="scannerVersionBadge">v11</span></h2>
       <button type="button" class="icon-button" id="closeScannerModal">×</button>
     </div>
     <div class="scanner-reader" id="mobileScannerReader"></div>
@@ -1033,6 +1033,16 @@
   });
   cashSearchInput?.addEventListener("focus", () => {
     renderSuggestions(cashSearchInput.value);
+    // При переходе в поле поиска выделяем весь текст — можно сразу
+    // набрать новое значение (или отсканированный код), старое заменится
+    // без ручной очистки.
+    cashSearchInput.select();
+  });
+  // Клик мышью после фокуса в некоторых браузерах сбрасывает выделение
+  // под курсор — пере-выделяем всё по отпусканию кнопки.
+  cashSearchInput?.addEventListener("mouseup", (event) => {
+    event.preventDefault();
+    cashSearchInput.select();
   });
   cashSearchInput?.addEventListener("keydown", (event) => {
     if (event.key === "ArrowDown" && searchSuggestions.length) {
