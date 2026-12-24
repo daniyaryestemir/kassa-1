@@ -21,7 +21,7 @@
 <div class="modal-backdrop hidden" id="nomenklaturaScannerModal">
   <div class="modal-card scanner-modal-card">
     <div class="panel-head">
-      <h2>Сканировать штрихкод</h2>
+      <h2>Сканировать штрихкод <span class="scanner-version-badge">v3</span></h2>
       <button type="button" class="icon-button" id="closeNomenklaturaScannerModal">×</button>
     </div>
     <div class="scanner-reader" id="nomenklaturaScannerReader"></div>
@@ -76,7 +76,7 @@
 </section>
 
 <script src="https://unpkg.com/html5-qrcode" defer></script>
-<script src="{{ url_for('static', filename='scanner-controls.js', v='2') }}" defer></script>
+<script src="{{ url_for('static', filename='scanner-controls.js', v='3') }}" defer></script>
 <script>
   document.querySelectorAll(".clickable-row").forEach((row) => {
     row.addEventListener("click", () => {

@@ -1700,6 +1700,29 @@ h2 {
   background: rgba(128, 128, 128, 0.08);
 }
 
+/* Маркер обновления сканера: значок в заголовке модалки */
+.scanner-version-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #0a7a34;
+  background: rgba(6, 184, 56, 0.14);
+  border: 1px solid rgba(6, 184, 56, 0.45);
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+/* Строка-статус под видео: версия панели + возможности камеры */
+.scanner-controls-status {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
 .cash-payment-total {
   display: flex;
   align-items: baseline;

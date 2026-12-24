@@ -6,6 +6,11 @@
 // Использование: attachScannerControls(html5QrcodeInstance, readerElement)
 // — вызвать сразу после успешного scanner.start(...).
 (function () {
+  // Версия панели управления сканером. Если вы видите другую цифру —
+  // значит браузер отдал НОВЫЙ файл; если старую или строку нет вовсе —
+  // обновите страницу с очисткой кэша (Ctrl+F5 / Загрузить без кэша).
+  const SCANNER_CONTROLS_VERSION = "v3";
+
   function getCapabilitiesSafe(scanner) {
     try {
       if (!scanner || typeof scanner.getRunningTrackCameraCapabilities !== "function") {
@@ -124,10 +129,9 @@
     }
 
     // Убираем панель от предыдущего открытия сканера.
-    const existing = readerElement.parentElement.querySelector(":scope > .scanner-controls");
-    if (existing) {
-      existing.remove();
-    }
+    readerElement.parentElement
+      .querySelectorAll(":scope > .scanner-controls, :scope > .scanner-controls-status")
+      .forEach((node) => node.remove());
 
     const caps = getCapabilitiesSafe(scanner);
 
@@ -148,16 +152,23 @@
 
     const torchSupported = !!(torchFeature && torchFeature.isSupported());
     const zoomSupported = !!(zoomFeature && zoomFeature.isSupported());
+
+    // Строка-маркер: видно, что НОВЫЙ код загружен, и почему кнопок нет.
+    const status = document.createElement("div");
+    status.className = "scanner-controls-status";
+    if (torchSupported || zoomSupported) {
+      const parts = [`Сканер ${SCANNER_CONTROLS_VERSION}`];
+      parts.push(torchSupported ? "фонарик: есть" : "фонарик: нет");
+      parts.push(zoomSupported ? "зум: есть" : "зум: нет");
+      status.textContent = parts.join(" · ");
+    } else {
+      status.textContent =
+        `Сканер ${SCANNER_CONTROLS_VERSION} · 💡 фонарик и зум не поддерживаются ` +
+        "на этом устройстве (нужен Android-телефон; iPhone/Safari и ПК их не отдают).";
+    }
+    readerElement.insertAdjacentElement("afterend", status);
+
     if (!torchSupported && !zoomSupported) {
-      // Устройство не отдаёт фонарик/зум (ПК: у веб-камеры нет вспышки;
-      // iPhone/Safari: не реализует эти API) — показываем пояснение,
-      // чтобы было понятно, почему кнопок нет.
-      const hint = document.createElement("div");
-      hint.className = "scanner-controls scanner-controls-hint";
-      hint.textContent =
-        "💡 Фонарик и зум камеры поддерживаются на Android-телефонах — " +
-        "на этом устройстве их нет.";
-      readerElement.insertAdjacentElement("afterend", hint);
       return null;
     }
 
@@ -171,7 +182,7 @@
       bar.appendChild(buildZoomControls(zoomFeature));
     }
 
-    readerElement.insertAdjacentElement("afterend", bar);
+    status.insertAdjacentElement("afterend", bar);
     return bar;
   };
 })();
