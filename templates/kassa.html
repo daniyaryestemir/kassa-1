@@ -45,11 +45,6 @@
   </div>
 
   <aside class="kassa-sidebar">
-    <section class="panel cash-total-panel">
-      <div class="cash-total-caption">Сумма</div>
-      <div class="cash-total-value" id="cashTotalValue">0 ₸</div>
-    </section>
-
     <section class="panel cash-last-checks-panel">
       <div class="panel-head">
         <h2>Последние чеки</h2>
@@ -68,6 +63,10 @@
     </section>
 
     <section class="cash-actions">
+      <div class="cash-total-inline">
+        <div class="cash-total-caption">Сумма</div>
+        <div class="cash-total-value" id="cashTotalValue">0</div>
+      </div>
       <button type="button" id="openPaymentButton" class="cash-primary-button">Оплатить</button>
     </section>
   </aside>

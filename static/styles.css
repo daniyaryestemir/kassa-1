@@ -1535,9 +1535,10 @@ h2 {
   gap: 18px;
 }
 
-.cash-total-panel {
-  text-align: center;
-  border: 2px solid rgba(6, 184, 56, 0.28);
+.cash-total-inline {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .cash-total-caption {
@@ -1548,10 +1549,11 @@ h2 {
 }
 
 .cash-total-value {
-  margin-top: 8px;
-  font-size: clamp(2rem, 4vw, 3rem);
+  margin-top: 4px;
+  font-size: clamp(1.3rem, 2.4vw, 1.8rem);
   font-weight: 900;
   color: #14833b;
+  white-space: nowrap;
 }
 
 .cash-last-checks {
@@ -1587,12 +1589,17 @@ h2 {
 }
 
 .cash-actions {
-  display: grid;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
 }
 
 .cash-primary-button {
   min-height: 66px;
-  font-size: 1.2rem;
+  flex-shrink: 0;
+  padding: 0 24px;
+  font-size: 1.15rem;
   font-weight: 800;
   border-radius: 18px;
   border: 1px solid rgba(170, 33, 33, 0.26);
@@ -1943,19 +1950,34 @@ h2 {
     right: 12px;
     bottom: 10px;
     z-index: 35;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(6, 184, 56, 0.18);
+    border-radius: 18px;
+    box-shadow: 0 16px 34px rgba(15, 86, 44, 0.2);
+    backdrop-filter: blur(8px);
   }
 
-  .cash-total-panel,
   .cash-last-checks-panel {
     padding: 16px;
   }
 
+  .cash-total-inline .cash-total-caption {
+    font-size: 0.75rem;
+  }
+
+  .cash-total-inline .cash-total-value {
+    margin-top: 0;
+    font-size: 1.3rem;
+  }
+
   .cash-primary-button {
-    min-height: 62px;
-    width: 100%;
-    font-size: 1.08rem;
-    border-radius: 18px;
-    box-shadow: 0 16px 30px rgba(6, 184, 56, 0.26);
+    min-height: 58px;
+    width: auto;
+    padding: 0 24px;
+    font-size: 1.05rem;
+    border-radius: 14px;
+    box-shadow: 0 10px 22px rgba(168, 42, 42, 0.26);
   }
 
   .scanner-reader {
