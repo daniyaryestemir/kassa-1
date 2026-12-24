@@ -1434,6 +1434,35 @@ h2 {
   white-space: nowrap;
 }
 
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.qty-step-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font-weight: 800;
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.qty-step-btn:hover,
+.qty-step-btn:focus-visible {
+  border-color: var(--accent);
+}
+
+.qty-step-btn:active {
+  transform: scale(0.93);
+}
+
 .cash-product-row {
   display: flex;
   justify-content: space-between;
@@ -1826,6 +1855,12 @@ h2 {
 
   .cash-cell-sum {
     font-size: 1.05rem;
+  }
+
+  .qty-step-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 1.35rem;
   }
 
   .cash-product-name {

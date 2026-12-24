@@ -148,7 +148,12 @@
       <div class="cash-cell">
         <button type="button" class="cash-cell-display retail-display"></button>
         <div class="cash-cell-edit retail-edit hidden">
-          <input type="number" inputmode="numeric" min="1" step="1" value="1" class="cash-qty-input">шт ×
+          <span class="qty-stepper">
+            <button type="button" class="qty-step-btn qty-minus">−</button>
+            <input type="number" inputmode="numeric" min="1" step="1" value="1" class="cash-qty-input">шт
+            <button type="button" class="qty-step-btn qty-plus">+</button>
+          </span>
+          ×
           <input type="number" inputmode="numeric" min="0" step="1" value="0" class="cash-price-input retail-price-input">тг =
           <span class="retail-sum cash-cell-sum"></span>
         </div>
@@ -158,7 +163,12 @@
       <div class="cash-cell">
         <button type="button" class="cash-cell-display wholesale-display"></button>
         <div class="cash-cell-edit wholesale-edit hidden">
-          <input type="number" inputmode="numeric" min="1" step="1" value="1" class="cash-qty-input">шт ×
+          <span class="qty-stepper">
+            <button type="button" class="qty-step-btn qty-minus">−</button>
+            <input type="number" inputmode="numeric" min="1" step="1" value="1" class="cash-qty-input">шт
+            <button type="button" class="qty-step-btn qty-plus">+</button>
+          </span>
+          ×
           <input type="number" inputmode="numeric" min="0" step="1" value="0" class="cash-price-input wholesale-price-input">тг =
           <span class="wholesale-sum cash-cell-sum"></span>
         </div>
@@ -624,6 +634,33 @@
             closeEditor(displayEl, editEl);
             displayEl.focus();
           }
+        });
+
+        editEl.querySelector(".qty-plus").addEventListener("click", () => {
+          const nextValue = Math.max(1, Number(item.quantity || 1)) + 1;
+          item.quantity = nextValue;
+          qtyInputs.forEach((input) => {
+            input.value = nextValue;
+          });
+          syncRowTotals(nextValue);
+        });
+
+        editEl.querySelector(".qty-minus").addEventListener("click", () => {
+          const current = Math.max(1, Number(item.quantity || 1));
+          if (current <= 1) {
+            const index = cart.findIndex((cartItem) => cartItem.uuid === item.uuid);
+            if (index >= 0) {
+              cart.splice(index, 1);
+              renderCart();
+            }
+            return;
+          }
+          const nextValue = current - 1;
+          item.quantity = nextValue;
+          qtyInputs.forEach((input) => {
+            input.value = nextValue;
+          });
+          syncRowTotals(nextValue);
         });
       }
 
