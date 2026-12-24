@@ -26,7 +26,6 @@
         <div class="cash-search-suggestions hidden" id="cashSearchSuggestions"></div>
       </div>
       <button type="button" class="secondary-button" id="openScannerButton">Скан</button>
-      <button type="button" id="cashSearchButton">Добавить</button>
     </div>
 
     <div class="table-wrap">
@@ -36,10 +35,10 @@
             <th>№</th>
             <th>Наименование</th>
             <th>Количество</th>
-            <th class="retail-col">Цена</th>
-            <th class="wholesale-col hidden">Оптом</th>
-            <th class="retail-col">Сумма</th>
-            <th class="wholesale-col hidden">Сумма оптом</th>
+            <th>Цена</th>
+            <th>Оптом</th>
+            <th>Сумма</th>
+            <th>Сумма оптом</th>
             <th></th>
           </tr>
         </thead>
@@ -65,10 +64,10 @@
         <div class="cash-last-check">
           <strong>{{ check.data|dt }}</strong>
           <span>{{ check.display_sum|money }} ₸</span>
-          <small>{{ check.oplata }}{% if check.items_count %} • {{ check.items_count }} тов.{% endif %}</small>
-        </div>
+          <small>{{ check.oplata }}{% if check.items_count %} • {{ check.items_count }} тов.{% endif %}</div>
         {% else %}
         <div class="cash-last-check empty">Пока нет продаж.</div>
+        {% endif %}
         {% endfor %}
       </div>
     </section>
@@ -149,10 +148,10 @@
       <div class="cash-product-meta"></div>
     </td>
     <td data-label="Количество"><input type="number" min="1" step="1" value="1" class="cash-qty-input"></td>
-    <td class="retail-col" data-label="Цена"><input type="number" min="0" step="1" value="0" class="cash-price-input retail-price-input"></td>
-    <td class="wholesale-col hidden" data-label="Оптом"><input type="number" min="0" step="1" value="0" class="cash-price-input wholesale-price-input"></td>
-    <td class="retail-col" data-label="Сумма"><span class="cash-sum retail-sum"></span></td>
-    <td class="wholesale-col hidden" data-label="Сумма оптом"><span class="cash-sum wholesale-sum"></span></td>
+    <td data-label="Цена"><input type="number" min="0" step="1" value="0" class="cash-price-input retail-price-input"></td>
+    <td data-label="Оплом"><input type="number" min="0" step="1" value="0" class="cash-price-input wholesale-price-input"></td>
+    <td data-label="Сумма"><span class="cash-sum retail-sum"></span></td>
+    <td data-label="Сумма оптом"><span class="cash-sum wholesale-sum"></span></td>
     <td class="cash-remove-cell" data-label=""><button type="button" class="remove-row">Удалить</button></td>
   </tr>
 </template>
@@ -165,7 +164,6 @@
   const cashRowTemplate = document.getElementById("cashRowTemplate");
   const cashSearchInput = document.getElementById("cashSearchInput");
   const cashSearchSuggestions = document.getElementById("cashSearchSuggestions");
-  const cashSearchButton = document.getElementById("cashSearchButton");
   const openScannerButton = document.getElementById("openScannerButton");
   const toggleWholesaleButton = document.getElementById("toggleWholesaleButton");
   const clearCartButton = document.getElementById("clearCartButton");
@@ -229,12 +227,21 @@
   }
 
   function syncTableVisibility() {
-    document.querySelectorAll(".retail-col").forEach((cell) => cell.classList.toggle("hidden", saleMode === "wholesale"));
-    document.querySelectorAll(".wholesale-col").forEach((cell) => cell.classList.toggle("hidden", saleMode !== "wholesale"));
-    cashModeLabel.textContent = saleMode === "wholesale" ? "Опт" : "Розница";
-    cashModeLabel.classList.toggle("wholesale", saleMode === "wholesale");
-    cashModeLabel.classList.toggle("retail", saleMode !== "wholesale");
-    toggleWholesaleButton.textContent = saleMode === "wholesale" ? "Обычная продажа" : "Для оптовиков";
+    if (saleMode === "wholesale") {
+      document.querySelectorAll(".retail-col").forEach((cell) => cell.classList.add("hidden"));
+      document.querySelectorAll(".wholesale-col").forEach((cell) => cell.classList.remove("hidden"));
+      cashModeLabel.textContent = "Опт";
+      cashModeLabel.classList.add("wholesale");
+      cashModeLabel.classList.remove("retail");
+      toggleWholesaleButton.textContent = "Обычная продажа";
+    } else {
+      document.querySelectorAll(".retail-col").forEach((cell) => cell.classList.remove("hidden"));
+      document.querySelectorAll(".wholesale-col").forEach((cell) => cell.classList.add("hidden"));
+      cashModeLabel.textContent = "Розница";
+      cashModeLabel.classList.add("retail");
+      cashModeLabel.classList.remove("wholesale");
+      toggleWholesaleButton.textContent = "Для оптовиков";
+    }
   }
 
   function getItemTotal(item, mode = saleMode) {
@@ -263,50 +270,45 @@
     `).join("");
   }
 
-  function buildAliases(product) {
-    const aliases = [product.nazvanie];
-    (product.barcode_rows || []).forEach((barcode) => aliases.push(barcode));
-    return aliases.filter(Boolean);
+  function applySuggestion(product) {
+    if (!product) {
+      return;
+    }
+    cashSearchInput.value = product.nazvanie || "";
+    closeSuggestions();
   }
 
-  function getExactBarcodeMatches(query) {
-    const normalized = normalize(query);
-    if (!normalized) {
-      return [];
-    }
-    return cashProducts.filter((product) =>
-      (product.barcode_rows || []).some((barcode) => normalize(barcode) === normalized)
-    );
-  }
+  function renderSuggestions(query) {
+    searchSuggestions = getProductSuggestions(query);
+    activeSuggestionIndex = searchSuggestions.length ? 0 : -1;
 
-  function getProductSuggestions(query) {
-    const normalized = normalize(query);
-    if (!normalized) {
-      return [];
+    if (!searchSuggestions.length) {
+      closeSuggestions();
+      return;
     }
 
-    const terms = normalized.split(/\s+/).filter(Boolean);
-    const matches = cashProducts.filter((product) => {
-      const name = normalize(product.nazvanie);
-      const barcodeMatch = (product.barcode_rows || []).some((barcode) => normalize(barcode).includes(normalized));
-      if (barcodeMatch) {
-        return true;
-      }
-      return terms.every((term) => name.includes(term));
-    });
+    cashSearchSuggestions.innerHTML = searchSuggestions.map((product, index) => `
+      <button type="button" class="cash-suggestion-item ${index === activeSuggestionIndex ? "active" : ""}" data-index="${index}">
+        <span class="cash-suggestion-name">${product.nazvanie || ""}</span>
+        <span class="cash-suggestion-meta">Остаток: ${product.kolichestvo ?? 0} • ${(product.barcodes || "без штрихкода")}</span>
+      </button>
+    `).join("");
 
-    return matches
-      .sort((a, b) => {
-        const aName = normalize(a.nazvanie);
-        const bName = normalize(b.nazvanie);
-        const aStarts = aName.startsWith(normalized) ? 0 : 1;
-        const bStarts = bName.startsWith(normalized) ? 0 : 1;
-        if (aStarts !== bStarts) {
-          return aStarts - bStarts;
+    cashSearchSuggestions.classList.remove("hidden");
+    cashSearchSuggestions.querySelectorAll(".cash-suggestion-item").forEach((item) => {
+      item.addEventListener("mousedown", (event) => {
+        event.preventDefault();
+        const index = Number(item.dataset.index || -1);
+        const product = searchSuggestions[index];
+        if (!product) {
+          return;
         }
-        return aName.localeCompare(bName, "ru");
-      })
-      .slice(0, 8);
+        addProductToCart(product);
+        cashSearchInput.value = "";
+        cashSearchInput.focus();
+        closeSuggestions();
+      });
+    });
   }
 
   function closeSuggestions() {
@@ -406,7 +408,7 @@
       await track.applyConstraints({ advanced: [{ zoom }] });
     }
 
-    const startWith = async (cameraConfig) => {
+    async function startWith(cameraConfig) {
       await barcodeScanner.start(
         cameraConfig,
         config,
@@ -426,7 +428,7 @@
         // Some phones do not expose camera zoom controls.
       }
       scannerStatusText.textContent = "Наведите камеру на штрихкод.";
-    };
+    }
 
     try {
       await startWith({ facingMode: { exact: "environment" } });
@@ -437,86 +439,6 @@
         scannerStatusText.textContent = "Не удалось открыть камеру. Разрешите доступ и попробуйте снова.";
       }
     }
-  }
-
-  function applySuggestion(product) {
-    if (!product) {
-      return;
-    }
-    cashSearchInput.value = product.nazvanie || "";
-    closeSuggestions();
-  }
-
-  function renderSuggestions(query) {
-    searchSuggestions = getProductSuggestions(query);
-    activeSuggestionIndex = searchSuggestions.length ? 0 : -1;
-
-    if (!searchSuggestions.length) {
-      closeSuggestions();
-      return;
-    }
-
-    cashSearchSuggestions.innerHTML = searchSuggestions.map((product, index) => `
-      <button type="button" class="cash-suggestion-item ${index === activeSuggestionIndex ? "active" : ""}" data-index="${index}">
-        <span class="cash-suggestion-name">${product.nazvanie || ""}</span>
-        <span class="cash-suggestion-meta">Остаток: ${product.kolichestvo ?? 0} • ${(product.barcodes || "без штрихкода")}</span>
-      </button>
-    `).join("");
-
-    cashSearchSuggestions.classList.remove("hidden");
-    cashSearchSuggestions.querySelectorAll(".cash-suggestion-item").forEach((item) => {
-      item.addEventListener("mousedown", (event) => {
-        event.preventDefault();
-        const index = Number(item.dataset.index || -1);
-        const product = searchSuggestions[index];
-        if (!product) {
-          return;
-        }
-        addProductToCart(product);
-        cashSearchInput.value = "";
-        cashSearchInput.focus();
-        closeSuggestions();
-      });
-    });
-  }
-
-  function renderBarcodeChoiceSuggestions(barcode, matches) {
-    searchSuggestions = Array.isArray(matches) ? matches : [];
-    activeSuggestionIndex = -1;
-
-    if (!searchSuggestions.length) {
-      closeSuggestions();
-      return;
-    }
-
-    cashSearchSuggestions.innerHTML = searchSuggestions.map((product, index) => `
-      <button type="button" class="cash-suggestion-item" data-index="${index}">
-        <span class="cash-suggestion-name">${product.nazvanie || ""}</span>
-        <span class="cash-suggestion-meta">Barcode: ${barcode} | Stock: ${product.kolichestvo ?? 0} | ${(product.barcodes || "no barcode")}</span>
-      </button>
-    `).join("");
-
-    cashSearchSuggestions.classList.remove("hidden");
-    cashSearchSuggestions.querySelectorAll(".cash-suggestion-item").forEach((item) => {
-      item.addEventListener("mousedown", (event) => {
-        event.preventDefault();
-        const index = Number(item.dataset.index || -1);
-        const product = searchSuggestions[index];
-        if (!product) {
-          return;
-        }
-        addProductToCart(product);
-        cashSearchInput.value = "";
-        cashSearchInput.focus();
-        closeSuggestions();
-      });
-    });
-  }
-
-  function refreshSuggestionSelection() {
-    cashSearchSuggestions.querySelectorAll(".cash-suggestion-item").forEach((item, index) => {
-      item.classList.toggle("active", index === activeSuggestionIndex);
-    });
   }
 
   function findProduct(query) {
@@ -802,7 +724,6 @@
     }
   }
 
-  cashSearchButton?.addEventListener("click", handleSearch);
   cashSearchInput?.addEventListener("input", () => {
     renderSuggestions(cashSearchInput.value);
   });

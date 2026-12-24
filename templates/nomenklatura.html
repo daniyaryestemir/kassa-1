@@ -14,30 +14,27 @@
     <button type="submit">Найти</button>
   </form>
   <a class="ghost-link" href="{{ url_for('nomenklatura_new') }}">Новый товар</a>
+  <button class="secondary-button" id="openNomenklaturaScannerButton">Скан</button>
 </section>
+
+<!-- Scanner modal -->
+<div class="modal-backdrop hidden" id="nomenklaturaScannerModal">
+  <div class="modal-card scanner-modal-card">
+    <div class="panel-head">
+      <h2>Сканировать штрихкод</h2>
+      <button type="button" class="icon-button" id="closeNomenklaturaScannerModal">×</button>
+    </div>
+    <div class="scanner-reader" id="nomenklaturaScannerReader"></div>
+    <div class="scanner-status" id="nomenklaturaScannerStatusText">Наведите камеру на штрихкод.</div>
+    <div class="form-actions">
+      <button type="button" class="secondary-button" id="cancelNomenklaturaScannerButton">Закрыть</button>
+    </div>
+  </div>
+</div>
 
 {% if deleted %}
 <div class="success-box">
   <strong>Товар успешно удален.</strong>
-</div>
-{% endif %}
-
-{% if delete_error %}
-<div class="alert">
-  <strong>Не удалось удалить товар.</strong>
-  <span>{{ delete_error }}</span>
-</div>
-{% endif %}
-
-{% if request.args.get('created') == '1' %}
-<div class="success-box">
-  <strong>Товар успешно создан.</strong>
-</div>
-{% endif %}
-
-{% if request.args.get('updated') == '1' %}
-<div class="success-box">
-  <strong>Товар успешно обновлен.</strong>
 </div>
 {% endif %}
 
@@ -46,37 +43,38 @@
     <h2>Товары</h2>
     <span class="mono">{{ products|length }} записей</span>
   </div>
-    <div class="table-wrap">
-      <table class="nomenklatura-table">
-      <thead>
-        <tr>
-          <th>Название</th>
-          <th>Остаток</th>
-          <th>Закупка</th>
-          <th>Продажа</th>
-          <th>Опт</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in products %}
-        <tr class="clickable-row" data-href="{{ url_for('nomenklatura_edit', product_uuid=item.uuid) }}">
-          <td>{{ item.nazvanie }}</td>
-          <td><span class="stock {{ 'danger' if item.kolichestvo <= 5 else '' }}">{{ item.kolichestvo }}</span></td>
-          <td>{{ item.tsena_zakupki|money }} ₸</td>
-          <td>{{ item.tsena_prodazhi|money }} ₸</td>
-          <td>{{ item.tsena_optom|money }} ₸</td>
-          <td><span class="row-link">Изменить</span></td>
-        </tr>
-        {% else %}
-        <tr>
-          <td colspan="6" class="empty">Товары не найдены.</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <div class="table-wrap">
+    <table class="nomenklatura-table">
+    <thead>
+      <tr>
+        <th>Название</th>
+        <th>Остаток</th>
+        <th>Закупка</th>
+        <th>Продажа</th>
+        <th>Опт</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in products %}
+      <tr class="clickable-row" data-href="{{ url_for('nomenklatura_edit', product_uuid=item.uuid) }}">
+        <td>{{ item.nazvanie }}</td>
+        <td><span class="stock {{ 'danger' if item.kolichestvo <= 5 else '' }}">{{ item.kolichestvo }}</span></td>
+        <td>{{ item.tsena_zakupki|money }} ₸</td>
+        <td>{{ item.tsena_prodazhi|money }} ₸</td>
+        <td>{{ item.tsena_optom|money }} ₸</td>
+        <td><span class="row-link">Изменить</span></td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="6" class="empty">Товары не найдены.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
   </div>
 </section>
+
 <script>
   document.querySelectorAll(".clickable-row").forEach((row) => {
     row.addEventListener("click", () => {
@@ -86,5 +84,111 @@
       }
     });
   });
+
+  // Scanner functionality for nomenclature
+  const Html5Qrcode = window.Html5Qrcode;
+
+  let nomenklaturaBarcodeScanner = null;
+  let nomenklaturaScannerActive = false;
+  const scannerModal = document.getElementById("nomenklaturaScannerModal");
+  const closeScannerModal = document.getElementById("closeNomenklaturaScannerModal");
+  const cancelScannerButton = document.getElementById("cancelNomenklaturaScannerButton");
+  const scannerReader = document.getElementById("nomenklaturaScannerReader");
+  const scannerStatusText = document.getElementById("nomenklaturaScannerStatusText");
+  const openNomenklaturaScannerButton = document.getElementById("openNomenklaturaScannerButton");
+
+  function openNomenklaturaScannerModalFn() {
+    scannerStatusText.textContent = "Запрашиваем камеру...";
+    scannerModal.classList.remove("hidden");
+
+    if (!window.Html5Qrcode) {
+      scannerStatusText.textContent = "Не удалось загрузить модуль сканера.";
+      return;
+    }
+
+    nomenklaturaBarcodeScanner = new Html5Qrcode("nomenklaturaScannerReader");
+
+    const config = {
+      fps: 20,
+      qrbox: { width: 300, height: 150 },
+      aspectRatio: 2.0,
+      formatsToSupport: [
+        Html5QrcodeSupportedFormats.EAN_13,
+        Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.CODE_128,
+        Html5QrcodeSupportedFormats.CODE_39,
+        Html5QrcodeSupportedFormats.UPC_A,
+        Html5QrcodeSupportedFormats.UPC_E,
+        Html5QrcodeSupportedFormats.ITF,
+        Html5QrcodeSupportedFormats.QR_CODE
+      ]
+    };
+
+    async function stopScanner() {
+      if (nomenklaturaBarcodeScanner && nomenklaturaScannerActive) {
+        try {
+          await nomenklaturaBarcodeScanner.stop();
+        } catch (error) {
+        }
+      }
+      if (nomenklaturaBarcodeScanner) {
+        try {
+          await nomenklaturaBarcodeScanner.clear();
+        } catch (error) {
+        }
+      }
+      nomenklaturaScannerActive = false;
+    }
+
+    async function closeNomenklaturaScannerModalFn() {
+      await stopScanner();
+      scannerModal.classList.add("hidden");
+      scannerStatusText.textContent = "Наведите камеру на штрихкод.";
+    }
+
+    async function handleScannedBarcode(decodedText) {
+      const value = String(decodedText || "").trim();
+      if (!value) {
+        return;
+      }
+      scannerStatusText.textContent = `Найдено: ${value}`;
+      window.alert("Сканирован штрихкод: " + value);
+      await closeNomenklaturaScannerModalFn();
+    }
+
+    async function startScanner() {
+      await stopScanner();
+      nomenklaturaBarcodeScanner = new Html5Qrcode("nomenklaturaScannerReader");
+
+      await nomenklaturaBarcodeScanner.start(
+        { facingMode: "environment" },
+        config,
+        async (decodedText) => {
+          if (!nomenklaturaScannerActive) {
+            return;
+          }
+          scannerStatusText.textContent = `Найдено: ${decodedText}`;
+          await handleScannedBarcode(decodedText);
+        },
+        () => {}
+      );
+      nomenklaturaScannerActive = true;
+      scannerStatusText.textContent = "Наведите камеру на штрихкод.";
+    }
+
+    try {
+      await startScanner();
+    } catch (error) {
+      try {
+        await startScanner();
+      } catch (fallbackError) {
+        scannerStatusText.textContent = "Не удалось открыть камеру. Разрешите доступ и попробуйте снова.";
+      }
+    }
+  }
+
+  openNomenklaturaScannerButton?.addEventListener("click", openNomenklaturaScannerModalFn);
+  closeScannerModal?.addEventListener("click", closeNomenklaturaScannerModalFn);
+  cancelScannerButton?.addEventListener("click", closeNomenklaturaScannerModalFn);
 </script>
 {% endblock %}
