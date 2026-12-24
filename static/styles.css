@@ -1812,41 +1812,38 @@ h2 {
   text-align: center;
 }
 
-/* «Товар не найден» — крупное заметное сообщение в модалке сканера */
-.scanner-not-found {
-  margin-top: 14px;
-  padding: 16px 14px;
+/* «Товар не найден» — сообщение ПРЯМО НА КВАДРАТЕ сканера, поверх видео */
+.scanner-hit-miss {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
   text-align: center;
-  border-radius: 16px;
-  background: rgba(214, 48, 49, 0.16);
-  border: 2px solid rgba(255, 107, 107, 0.75);
-  box-shadow: 0 8px 24px rgba(214, 48, 49, 0.28);
+  pointer-events: none;
+  background: rgba(96, 8, 8, 0.78);
   animation: scanner-shake 0.32s ease;
 }
 
-.scanner-not-found-title {
-  display: block;
-  font-size: 1.5rem;
+.scanner-hit-miss-title {
+  font-size: clamp(1.3rem, 5vw, 2rem);
   font-weight: 800;
-  color: #ff6b6b;
-  letter-spacing: 0.02em;
+  color: #ff8787;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
 }
 
-.scanner-not-found-code {
-  display: block;
-  margin-top: 6px;
+.scanner-hit-miss-code {
   font-family: "IBM Plex Mono", monospace;
-  font-size: 1.15rem;
+  font-size: clamp(1rem, 4vw, 1.5rem);
   font-weight: 700;
-  color: #ffe3e3;
+  color: #ffffff;
   word-break: break-all;
-}
-
-.scanner-not-found-hint {
-  display: block;
-  margin-top: 6px;
-  font-size: 0.88rem;
-  color: rgba(255, 227, 227, 0.75);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
 }
 
 .scanner-status-error {

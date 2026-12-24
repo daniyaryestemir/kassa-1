@@ -128,16 +128,11 @@
 <div class="modal-backdrop hidden" id="scannerModal">
   <div class="modal-card scanner-modal-card">
     <div class="panel-head">
-      <h2>Сканировать штрихкод <span class="scanner-version-badge" id="scannerVersionBadge">v5</span></h2>
+      <h2>Сканировать штрихкод <span class="scanner-version-badge" id="scannerVersionBadge">v6</span></h2>
       <button type="button" class="icon-button" id="closeScannerModal">×</button>
     </div>
     <div class="scanner-reader" id="mobileScannerReader"></div>
     <div class="scanner-status" id="scannerStatusText">Наведите камеру на штрихкод.</div>
-    <div class="scanner-not-found hidden" id="scannerNotFound">
-      <span class="scanner-not-found-title">⛔ Товар не найден</span>
-      <span class="scanner-not-found-code" id="scannerNotFoundCode"></span>
-      <span class="scanner-not-found-hint">Проверьте штрихкод или найдите товар вручную</span>
-    </div>
     <div class="form-actions">
       <button type="button" class="secondary-button" id="cancelScannerButton">Закрыть</button>
     </div>
@@ -464,23 +459,27 @@
     scannerStatusText.textContent = "Наведите камеру на штрихкод.";
   }
 
-  // Показывает заметное сообщение «Товар не найден» под видео:
-  // большое, красное, с кодом — его видно сразу, а не мелким текстом.
-  // Через 3 секунды исчезает, сканер продолжает работать.
+  // Показывает сообщение «Товар не найден» ПРЯМО НА КВАДРАТЕ сканера
+  // (поверх видео). Через 3 секунды исчезает, сканер продолжает работать.
   let scannerNotFoundTimer = null;
 
   function showScannerNotFound(value) {
-    const box = document.getElementById("scannerNotFound");
-    const code = document.getElementById("scannerNotFoundCode");
-    if (!box || !code) {
+    const reader = document.getElementById("mobileScannerReader");
+    if (!reader) {
       return;
     }
-    code.textContent = value;
-    box.classList.remove("hidden");
-    // Перезапускаем анимацию даже при повторных неудачных сканах.
-    box.style.animation = "none";
-    void box.offsetWidth;
-    box.style.animation = "";
+    // Убираем предыдущее сообщение (если было) и рисуем новое.
+    const old = reader.querySelector(":scope > .scanner-hit-miss");
+    if (old) {
+      old.remove();
+    }
+    const box = document.createElement("div");
+    box.className = "scanner-hit-miss";
+    box.innerHTML =
+      '<span class="scanner-hit-miss-title">⛔ Товар не найден</span>' +
+      '<span class="scanner-hit-miss-code"></span>';
+    box.querySelector(".scanner-hit-miss-code").textContent = value;
+    reader.appendChild(box);
     scannerStatusText.textContent = `Товар не найден: ${value}`;
     scannerStatusText.classList.add("scanner-status-error");
     if (scannerNotFoundTimer) {
@@ -490,9 +489,12 @@
   }
 
   function hideScannerNotFound() {
-    const box = document.getElementById("scannerNotFound");
-    if (box) {
-      box.classList.add("hidden");
+    const reader = document.getElementById("mobileScannerReader");
+    if (reader) {
+      const box = reader.querySelector(":scope > .scanner-hit-miss");
+      if (box) {
+        box.remove();
+      }
     }
     scannerStatusText.classList.remove("scanner-status-error");
     // Сообщение ушло — возвращаем подсказку для следующего скана
