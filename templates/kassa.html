@@ -196,7 +196,7 @@
 </template>
 
 <script src="https://unpkg.com/html5-qrcode" defer></script>
-<script src="{{ url_for('static', filename='scanner-controls.js', v='1') }}" defer></script>
+<script src="{{ url_for('static', filename='scanner-controls.js', v='2') }}" defer></script>
 <script>
   const cashProducts = {{ products|tojson }};
   const cashTableBody = document.getElementById("cashTableBody");

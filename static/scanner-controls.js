@@ -130,26 +130,34 @@
     }
 
     const caps = getCapabilitiesSafe(scanner);
-    if (!caps) {
-      return null;
-    }
 
     let torchFeature = null;
     let zoomFeature = null;
-    try {
-      torchFeature = typeof caps.torchFeature === "function" ? caps.torchFeature() : null;
-    } catch (error) {
-      torchFeature = null;
-    }
-    try {
-      zoomFeature = typeof caps.zoomFeature === "function" ? caps.zoomFeature() : null;
-    } catch (error) {
-      zoomFeature = null;
+    if (caps) {
+      try {
+        torchFeature = typeof caps.torchFeature === "function" ? caps.torchFeature() : null;
+      } catch (error) {
+        torchFeature = null;
+      }
+      try {
+        zoomFeature = typeof caps.zoomFeature === "function" ? caps.zoomFeature() : null;
+      } catch (error) {
+        zoomFeature = null;
+      }
     }
 
     const torchSupported = !!(torchFeature && torchFeature.isSupported());
     const zoomSupported = !!(zoomFeature && zoomFeature.isSupported());
     if (!torchSupported && !zoomSupported) {
+      // Устройство не отдаёт фонарик/зум (ПК: у веб-камеры нет вспышки;
+      // iPhone/Safari: не реализует эти API) — показываем пояснение,
+      // чтобы было понятно, почему кнопок нет.
+      const hint = document.createElement("div");
+      hint.className = "scanner-controls scanner-controls-hint";
+      hint.textContent =
+        "💡 Фонарик и зум камеры поддерживаются на Android-телефонах — " +
+        "на этом устройстве их нет.";
+      readerElement.insertAdjacentElement("afterend", hint);
       return null;
     }
 
