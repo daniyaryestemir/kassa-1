@@ -1383,6 +1383,19 @@ h2 {
   color: var(--text);
 }
 
+.cash-product-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.cash-product-row .remove-row {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
 .cash-product-meta {
   margin-top: 4px;
   color: var(--muted);
@@ -1723,8 +1736,8 @@ h2 {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 8px;
-    padding: 10px;
+    gap: 16px;
+    padding: 12px;
     background: rgba(15, 86, 44, 0.04);
     border-radius: 10px;
   }

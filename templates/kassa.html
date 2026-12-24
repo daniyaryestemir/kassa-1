@@ -37,7 +37,6 @@
             <th class="wholesale-col hidden">Кол-во / Опт</th>
             <th class="retail-col">Сумма</th>
             <th class="wholesale-col hidden">Сумма оптом</th>
-            <th></th>
           </tr>
         </thead>
         <tbody id="cashTableBody"></tbody>
@@ -142,13 +141,15 @@
   <tr>
     <td class="cash-line-number" data-label="№"></td>
     <td data-label="Наименование">
-      <div class="cash-product-name"></div>
+      <div class="cash-product-row">
+        <div class="cash-product-name"></div>
+        <button type="button" class="remove-row">Удалить</button>
+      </div>
     </td>
     <td class="retail-col" data-label="Кол-во/Цена"><input type="number" min="1" step="1" value="1" class="cash-qty-input"> шт <input type="number" min="0" step="1" value="0" class="cash-price-input retail-price-input"> тг</td>
     <td class="wholesale-col hidden" data-label="Кол-во/Опт"><input type="number" min="1" step="1" value="1" class="cash-qty-input"> шт <input type="number" min="0" step="1" value="0" class="cash-price-input wholesale-price-input"> тг</td>
     <td class="retail-col" data-label="Сумма"><span class="cash-sum retail-sum"></span></td>
     <td class="wholesale-col hidden" data-label="Сумма оптом"><span class="cash-sum wholesale-sum"></span></td>
-    <td class="cash-remove-cell" data-label=""><button type="button" class="remove-row">Удалить</button></td>
   </tr>
 </template>
 
