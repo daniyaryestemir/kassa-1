@@ -97,15 +97,15 @@
     <div class="cash-payment-grid">
       <label data-payment-field="cash">
         <span>Наличные</span>
-        <input type="number" step="0.01" min="0" id="cashAmountInput" value="0">
+        <input type="number" inputmode="numeric" step="0.01" min="0" id="cashAmountInput" value="0">
       </label>
       <label data-payment-field="card" class="hidden">
         <span>Переводом</span>
-        <input type="number" step="0.01" min="0" id="cardAmountInput" value="0">
+        <input type="number" inputmode="numeric" step="0.01" min="0" id="cardAmountInput" value="0">
       </label>
       <label data-payment-field="debt" class="hidden">
         <span>Сумма в долг</span>
-        <input type="number" step="0.01" min="0" id="debtAmountInput" value="0">
+        <input type="number" inputmode="numeric" step="0.01" min="0" id="debtAmountInput" value="0">
       </label>
       <label data-payment-field="client" class="hidden">
         <span>Клиент / комментарий</span>
@@ -146,8 +146,8 @@
         <button type="button" class="remove-row">Удалить</button>
       </div>
     </td>
-    <td class="retail-col" data-label="Кол-во/Цена"><input type="number" min="1" step="1" value="1" class="cash-qty-input"> шт <input type="number" min="0" step="1" value="0" class="cash-price-input retail-price-input"> тг</td>
-    <td class="wholesale-col hidden" data-label="Кол-во/Опт"><input type="number" min="1" step="1" value="1" class="cash-qty-input"> шт <input type="number" min="0" step="1" value="0" class="cash-price-input wholesale-price-input"> тг</td>
+    <td class="retail-col" data-label="Кол-во/Цена"><input type="number" inputmode="numeric" min="1" step="1" value="1" class="cash-qty-input"> шт <input type="number" inputmode="numeric" min="0" step="1" value="0" class="cash-price-input retail-price-input"> тг</td>
+    <td class="wholesale-col hidden" data-label="Кол-во/Опт"><input type="number" inputmode="numeric" min="1" step="1" value="1" class="cash-qty-input"> шт <input type="number" inputmode="numeric" min="0" step="1" value="0" class="cash-price-input wholesale-price-input"> тг</td>
     <td class="retail-col" data-label="Сумма"><span class="cash-sum retail-sum"></span></td>
     <td class="wholesale-col hidden" data-label="Сумма оптом"><span class="cash-sum wholesale-sum"></span></td>
   </tr>
