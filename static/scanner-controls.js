@@ -11,6 +11,64 @@
   // обновите страницу с очисткой кэша (Ctrl+F5 / Загрузить без кэша).
   const SCANNER_CONTROLS_VERSION = "v4";
 
+  // --- Звуковые сигналы сканера (общие для всех страниц) ---
+  // Двухтон при удачном скане, низкий гудок — когда товар не найден.
+  // Генерируются через Web Audio без внешних файлов. Контекст создаётся
+  // и возобновляется по клику (требование autoplay-политики браузеров).
+  let scanAudioCtx = null;
+
+  window.initScanAudio = function () {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) {
+        return;
+      }
+      if (!scanAudioCtx) {
+        scanAudioCtx = new Ctx();
+      }
+      if (scanAudioCtx.state === "suspended") {
+        scanAudioCtx.resume();
+      }
+    } catch (error) {
+      scanAudioCtx = null;
+    }
+  };
+
+  function playScanTone(freq, start, duration, type) {
+    const osc = scanAudioCtx.createOscillator();
+    const gain = scanAudioCtx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.28, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(gain);
+    gain.connect(scanAudioCtx.destination);
+    osc.start(start);
+    osc.stop(start + duration + 0.03);
+  }
+
+  window.playScanSound = function (kind) {
+    window.initScanAudio();
+    if (!scanAudioCtx) {
+      return;
+    }
+    try {
+      const now = scanAudioCtx.currentTime;
+      if (kind === "ok") {
+        // Удачно: два восходящих тона (бип-бип вверх).
+        playScanTone(880, now, 0.09);
+        playScanTone(1320, now + 0.11, 0.13);
+      } else {
+        // Не найдено: низкий гудок дважды, «неверно».
+        playScanTone(220, now, 0.16, "square");
+        playScanTone(170, now + 0.2, 0.22, "square");
+      }
+    } catch (error) {
+      // Звук не критичен — игнорируем.
+    }
+  };
+
   function getCapabilitiesSafe(scanner) {
     try {
       if (!scanner || typeof scanner.getRunningTrackCameraCapabilities !== "function") {
