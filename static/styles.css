@@ -1628,8 +1628,9 @@ h2 {
 }
 
 .scanner-reader {
+  position: relative;
   width: 100%;
-  min-height: 280px;
+  min-height: 190px;
   border-radius: 20px;
   overflow: hidden;
   background: rgba(18, 28, 21, 0.92);
@@ -1639,7 +1640,95 @@ h2 {
 .scanner-reader video {
   width: 100%;
   height: auto;
+  /* Не даём видео разрастись по высоте: кадр обрезается по краям
+     (object-fit), но декодер по-прежнему видит ПОЛНЫЙ кадр — на
+     распознавание это не влияет. */
+  max-height: min(46vh, 300px);
+  object-fit: cover;
   display: block;
+}
+
+/* Оверлей-прицел: рамка с углами и бегущей линией — видно, что это
+   сканер и куда целиться. Само распознавание идёт по всему кадру,
+   рамка — только ориентир. */
+.scanner-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.scanner-frame {
+  position: relative;
+  width: 78%;
+  max-height: 74%;
+  aspect-ratio: 2.4 / 1;
+  border: 1px solid rgba(6, 184, 56, 0.55);
+  border-radius: 16px;
+  /* Лёгкое затемнение за пределами рамки — прицел чётче */
+  box-shadow: 0 0 0 2000px rgba(8, 16, 11, 0.3);
+}
+
+.scanner-corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 3px solid #35e06a;
+}
+
+.scanner-corner-tl {
+  top: -3px;
+  left: -3px;
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: 14px 0 0 0;
+}
+
+.scanner-corner-tr {
+  top: -3px;
+  right: -3px;
+  border-left: 0;
+  border-bottom: 0;
+  border-radius: 0 14px 0 0;
+}
+
+.scanner-corner-bl {
+  bottom: -3px;
+  left: -3px;
+  border-right: 0;
+  border-top: 0;
+  border-radius: 0 0 0 14px;
+}
+
+.scanner-corner-br {
+  bottom: -3px;
+  right: -3px;
+  border-left: 0;
+  border-top: 0;
+  border-radius: 0 0 14px 0;
+}
+
+.scanner-line {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 10%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ff5252, transparent);
+  box-shadow: 0 0 8px #ff5252;
+  animation: scanner-sweep 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes scanner-sweep {
+  from {
+    top: 8%;
+  }
+  to {
+    top: 88%;
+  }
 }
 
 .scanner-status {
@@ -2079,7 +2168,11 @@ h2 {
   }
 
   .scanner-reader {
-    min-height: 220px;
+    min-height: 150px;
+  }
+
+  .scanner-frame {
+    width: 86%;
   }
 
   /* Мобильная версия сканера: крупные кнопки под палец */

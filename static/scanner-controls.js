@@ -30,6 +30,59 @@
     return button;
   }
 
+  // Рамка-прицел с бегущей линией поверх видео: видно, что область —
+  // сканер и куда целиться. На распознавание не влияет (кадр декодируется
+  // целиком), это чисто визуальный ориентир.
+  function attachScannerOverlay(readerElement) {
+    if (!readerElement) {
+      return;
+    }
+    const existing = readerElement.querySelector(":scope > .scanner-overlay");
+    if (existing) {
+      existing.remove();
+    }
+    const overlay = document.createElement("div");
+    overlay.className = "scanner-overlay";
+    overlay.innerHTML =
+      '<div class="scanner-frame">' +
+      '<span class="scanner-corner scanner-corner-tl"></span>' +
+      '<span class="scanner-corner scanner-corner-tr"></span>' +
+      '<span class="scanner-corner scanner-corner-bl"></span>' +
+      '<span class="scanner-corner scanner-corner-br"></span>' +
+      '<span class="scanner-line"></span>' +
+      "</div>";
+    readerElement.appendChild(overlay);
+  }
+
+  // Включает в ZXing режим TRY_HARDER: декодер повторяет попытку
+  // повёрнутым на 90° кадром — штрихкод читается и вертикально, не только
+  // горизонтально. Подсказка лежит в Map hints и читается при каждом
+  // кадре, поэтому достаточно выставить её один раз после start().
+  function enableAnyOrientation(scanner) {
+    try {
+      const qrcode = scanner && scanner.qrcode;
+      if (!qrcode) {
+        return false;
+      }
+      let patched = false;
+      for (const name of ["primaryDecoder", "secondaryDecoder"]) {
+        const hints = qrcode[name] && qrcode[name].hints;
+        if (hints instanceof Map) {
+          // TRY_HARDER — единственная подсказка, выставленная в false.
+          for (const [key, value] of hints) {
+            if (value === false) {
+              hints.set(key, true);
+              patched = true;
+            }
+          }
+        }
+      }
+      return patched;
+    } catch (error) {
+      return false;
+    }
+  }
+
   function buildTorchControl(torchFeature) {
     const button = createButton("💡 Включить фонарик");
     let torchOn = false;
@@ -128,6 +181,11 @@
       return null;
     }
 
+    // Рамка-прицел — всегда, независимо от возможностей камеры.
+    attachScannerOverlay(readerElement);
+    // Чтение штрихкода под любым углом (горизонтально и вертикально).
+    const anyOrientation = enableAnyOrientation(scanner);
+
     // Убираем панель от предыдущего открытия сканера.
     readerElement.parentElement
       .querySelectorAll(":scope > .scanner-controls, :scope > .scanner-controls-status")
@@ -156,14 +214,17 @@
     // Строка-маркер: видно, что НОВЫЙ код загружен, и почему кнопок нет.
     const status = document.createElement("div");
     status.className = "scanner-controls-status";
+    const orientationPart = anyOrientation ? "угол: любой" : "угол: обычный";
     if (torchSupported || zoomSupported) {
       const parts = [`Сканер ${SCANNER_CONTROLS_VERSION}`];
       parts.push(torchSupported ? "фонарик: есть" : "фонарик: нет");
       parts.push(zoomSupported ? "зум: есть" : "зум: нет");
+      parts.push(orientationPart);
       status.textContent = parts.join(" · ");
     } else {
       status.textContent =
-        `Сканер ${SCANNER_CONTROLS_VERSION} · 💡 фонарик и зум не поддерживаются ` +
+        `Сканер ${SCANNER_CONTROLS_VERSION} · ${orientationPart} · ` +
+        "💡 фонарик и зум не поддерживаются " +
         "на этом устройстве (нужен Android-телефон; iPhone/Safari и ПК их не отдают).";
     }
     readerElement.insertAdjacentElement("afterend", status);
