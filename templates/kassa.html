@@ -34,10 +34,10 @@
             <th>№</th>
             <th>Наименование</th>
             <th>Количество</th>
-            <th>Цена</th>
-            <th>Оптом</th>
-            <th>Сумма</th>
-            <th>Сумма оптом</th>
+            <th class="retail-col">Цена</th>
+            <th class="wholesale-col hidden">Оптом</th>
+            <th class="retail-col">Сумма</th>
+            <th class="wholesale-col hidden">Сумма оптом</th>
             <th></th>
           </tr>
         </thead>
@@ -146,10 +146,10 @@
       <div class="cash-product-name"></div>
     </td>
     <td data-label="Количество"><input type="number" min="1" step="1" value="1" class="cash-qty-input"></td>
-    <td data-label="Цена"><input type="number" min="0" step="1" value="0" class="cash-price-input retail-price-input"></td>
-    <td data-label="Оплом"><input type="number" min="0" step="1" value="0" class="cash-price-input wholesale-price-input"></td>
-    <td data-label="Сумма"><span class="cash-sum retail-sum"></span></td>
-    <td data-label="Сумма оптом"><span class="cash-sum wholesale-sum"></span></td>
+    <td class="retail-col" data-label="Цена"><input type="number" min="0" step="1" value="0" class="cash-price-input retail-price-input"></td>
+    <td class="wholesale-col hidden" data-label="Оптом"><input type="number" min="0" step="1" value="0" class="cash-price-input wholesale-price-input"></td>
+    <td class="retail-col" data-label="Сумма"><span class="cash-sum retail-sum"></span></td>
+    <td class="wholesale-col hidden" data-label="Сумма оптом"><span class="cash-sum wholesale-sum"></span></td>
     <td class="cash-remove-cell" data-label=""><button type="button" class="remove-row">Удалить</button></td>
   </tr>
 </template>
