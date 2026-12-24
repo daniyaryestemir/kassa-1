@@ -1812,6 +1812,61 @@ h2 {
   text-align: center;
 }
 
+/* «Товар не найден» — крупное заметное сообщение в модалке сканера */
+.scanner-not-found {
+  margin-top: 14px;
+  padding: 16px 14px;
+  text-align: center;
+  border-radius: 16px;
+  background: rgba(214, 48, 49, 0.16);
+  border: 2px solid rgba(255, 107, 107, 0.75);
+  box-shadow: 0 8px 24px rgba(214, 48, 49, 0.28);
+  animation: scanner-shake 0.32s ease;
+}
+
+.scanner-not-found-title {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #ff6b6b;
+  letter-spacing: 0.02em;
+}
+
+.scanner-not-found-code {
+  display: block;
+  margin-top: 6px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #ffe3e3;
+  word-break: break-all;
+}
+
+.scanner-not-found-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.88rem;
+  color: rgba(255, 227, 227, 0.75);
+}
+
+.scanner-status-error {
+  color: #ff6b6b !important;
+  font-weight: 700;
+}
+
+@keyframes scanner-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
 .cash-payment-total {
   display: flex;
   align-items: baseline;

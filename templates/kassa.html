@@ -128,11 +128,16 @@
 <div class="modal-backdrop hidden" id="scannerModal">
   <div class="modal-card scanner-modal-card">
     <div class="panel-head">
-      <h2>Сканировать штрихкод <span class="scanner-version-badge" id="scannerVersionBadge">v4</span></h2>
+      <h2>Сканировать штрихкод <span class="scanner-version-badge" id="scannerVersionBadge">v5</span></h2>
       <button type="button" class="icon-button" id="closeScannerModal">×</button>
     </div>
     <div class="scanner-reader" id="mobileScannerReader"></div>
     <div class="scanner-status" id="scannerStatusText">Наведите камеру на штрихкод.</div>
+    <div class="scanner-not-found hidden" id="scannerNotFound">
+      <span class="scanner-not-found-title">⛔ Товар не найден</span>
+      <span class="scanner-not-found-code" id="scannerNotFoundCode"></span>
+      <span class="scanner-not-found-hint">Проверьте штрихкод или найдите товар вручную</span>
+    </div>
     <div class="form-actions">
       <button type="button" class="secondary-button" id="cancelScannerButton">Закрыть</button>
     </div>
@@ -455,7 +460,50 @@
   async function closeScannerModalFn() {
     await stopScanner();
     scannerModal.classList.add("hidden");
+    hideScannerNotFound();
     scannerStatusText.textContent = "Наведите камеру на штрихкод.";
+  }
+
+  // Показывает заметное сообщение «Товар не найден» под видео:
+  // большое, красное, с кодом — его видно сразу, а не мелким текстом.
+  // Через 3 секунды исчезает, сканер продолжает работать.
+  let scannerNotFoundTimer = null;
+
+  function showScannerNotFound(value) {
+    const box = document.getElementById("scannerNotFound");
+    const code = document.getElementById("scannerNotFoundCode");
+    if (!box || !code) {
+      return;
+    }
+    code.textContent = value;
+    box.classList.remove("hidden");
+    // Перезапускаем анимацию даже при повторных неудачных сканах.
+    box.style.animation = "none";
+    void box.offsetWidth;
+    box.style.animation = "";
+    scannerStatusText.textContent = `Товар не найден: ${value}`;
+    scannerStatusText.classList.add("scanner-status-error");
+    if (scannerNotFoundTimer) {
+      clearTimeout(scannerNotFoundTimer);
+    }
+    scannerNotFoundTimer = setTimeout(hideScannerNotFound, 3000);
+  }
+
+  function hideScannerNotFound() {
+    const box = document.getElementById("scannerNotFound");
+    if (box) {
+      box.classList.add("hidden");
+    }
+    scannerStatusText.classList.remove("scanner-status-error");
+    // Сообщение ушло — возвращаем подсказку для следующего скана
+    // (при закрытии модалки статус всё равно перезапишется ниже).
+    if (scannerStatusText.textContent.startsWith("Товар не найден")) {
+      scannerStatusText.textContent = "Наведите камеру на штрихкод.";
+    }
+    if (scannerNotFoundTimer) {
+      clearTimeout(scannerNotFoundTimer);
+      scannerNotFoundTimer = null;
+    }
   }
 
   async function handleScannedBarcode(decodedText) {
@@ -480,7 +528,7 @@
     }
     const product = findProduct(value);
     if (!product) {
-      scannerStatusText.textContent = `Товар не найден: ${value}`;
+      showScannerNotFound(value);
       return;
     }
     addProductToCart(product);
