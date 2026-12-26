@@ -2704,7 +2704,7 @@ td a,
 
 .quick-products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   max-height: 58vh;
   overflow-y: auto;
@@ -2714,13 +2714,14 @@ td a,
 .quick-product-button {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 14px 12px;
+  gap: 3px;
+  padding: 10px 8px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: rgba(6, 184, 56, 0.06);
   cursor: pointer;
   text-align: left;
+  min-width: 0;
   transition:
     transform 0.12s ease,
     background 0.12s ease,
@@ -2738,25 +2739,27 @@ td a,
 
 .quick-product-name {
   font-weight: 800;
-  font-size: 0.98rem;
+  font-size: 0.88rem;
   line-height: 1.25;
   color: var(--text, #12301c);
+  overflow-wrap: anywhere;
 }
 
 .quick-product-title {
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   color: var(--muted);
   line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .quick-product-price {
   margin-top: 2px;
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 0.9rem;
   color: var(--accent);
 }
 
@@ -2765,4 +2768,30 @@ td a,
   padding: 28px 12px;
   text-align: center;
   color: var(--muted);
+}
+
+/* На узких экранах остаёмся в 4 столбца, но ужимаем отступы и шрифты */
+@media (max-width: 480px) {
+  .quick-products-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .quick-product-button {
+    padding: 8px 6px;
+    border-radius: 12px;
+  }
+
+  .quick-product-name {
+    font-size: 0.76rem;
+  }
+
+  .quick-product-title {
+    font-size: 0.66rem;
+    -webkit-line-clamp: 3;
+  }
+
+  .quick-product-price {
+    font-size: 0.8rem;
+  }
 }
