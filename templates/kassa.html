@@ -129,7 +129,7 @@
 <div class="modal-backdrop hidden" id="scannerModal">
   <div class="modal-card scanner-modal-card">
     <div class="panel-head">
-      <h2>Сканировать штрихкод <span class="scanner-version-badge" id="scannerVersionBadge">v13</span></h2>
+      <h2>Сканировать штрихкод <span class="scanner-version-badge" id="scannerVersionBadge">v14</span></h2>
       <button type="button" class="icon-button" id="closeScannerModal">×</button>
     </div>
     <div class="scanner-reader" id="mobileScannerReader"></div>
@@ -1102,6 +1102,7 @@
   // Кнопка в верхней панели рядом с «Очистить чек». По нажатию на карточку
   // товар добавляется в чек (со звуком), окно закрывается.
   let quickProductsLoading = false;
+  let quickProductsCache = null;
 
   async function fetchQuickProducts() {
     try {
@@ -1109,9 +1110,31 @@
       const data = await response.json();
       return data.ok && Array.isArray(data.products) ? data.products : [];
     } catch (error) {
-      return [];
+      return null;
     }
   }
+
+  // Обновляет кэш быстрых товаров и, если окно открыто, перерисовывает его.
+  // Один запрос за раз: повторные открытия во время загрузки не плодят запросы.
+  async function refreshQuickProducts() {
+    if (quickProductsLoading) {
+      return quickProductsCache;
+    }
+    quickProductsLoading = true;
+    const products = await fetchQuickProducts();
+    quickProductsLoading = false;
+    if (products) {
+      quickProductsCache = products;
+      if (!quickProductsModal.classList.contains("hidden")) {
+        renderQuickProducts(products);
+      }
+    }
+    return quickProductsCache;
+  }
+
+  // Фоновая предзагрузка при старте страницы: кэш готов к первому клику,
+  // окно быстрых товаров открывается без ожидания.
+  refreshQuickProducts();
 
   function renderQuickProducts(products) {
     quickProductsGrid.innerHTML = "";
@@ -1149,20 +1172,21 @@
     });
   }
 
-  async function openQuickProductsModalFn() {
-    if (quickProductsLoading) {
-      return;
-    }
-    quickProductsLoading = true;
+  function openQuickProductsModalFn() {
     quickProductsModal.classList.remove("hidden");
-    quickProductsGrid.innerHTML = "";
-    const loading = document.createElement("div");
-    loading.className = "quick-products-empty";
-    loading.textContent = "Загружаем...";
-    quickProductsGrid.appendChild(loading);
-    const products = await fetchQuickProducts();
-    quickProductsLoading = false;
-    renderQuickProducts(products);
+    if (quickProductsCache) {
+      // Мгновенно из кэша — ждать нечего. Обновление уйдёт в фон.
+      renderQuickProducts(quickProductsCache);
+    } else {
+      // Кэш ещё не готов (медленная сеть) — показываем загрузку,
+      // refreshQuickProducts дорисует сетку, когда данные придут.
+      quickProductsGrid.innerHTML = "";
+      const loading = document.createElement("div");
+      loading.className = "quick-products-empty";
+      loading.textContent = "Загружаем...";
+      quickProductsGrid.appendChild(loading);
+    }
+    refreshQuickProducts();
   }
 
   function closeQuickProductsModalFn() {
