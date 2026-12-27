@@ -609,7 +609,7 @@
         width: { ideal: 1920 },
         height: { ideal: 1080 },
         facingMode: { ideal: "environment" },
-        zoom: 3
+        zoom: 2.3
       }
     };
 
@@ -624,8 +624,8 @@
       // всё равно пробуем применить зум: поддерживаемые устройства его
       // примут, остальные — просто вернут ошибку, которая глотается выше.
       const zoom = capabilities?.zoom
-        ? Math.min(capabilities.zoom.max, Math.max(capabilities.zoom.min, 3))
-        : 3;
+        ? Math.min(capabilities.zoom.max, Math.max(capabilities.zoom.min, 2.3))
+        : 2.3;
       await track.applyConstraints({ advanced: [{ zoom }] });
     }
 
